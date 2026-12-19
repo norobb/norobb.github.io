@@ -307,7 +307,10 @@ async function gh(repo, el) {
     const u = $('[data-gh="updated"]', el);
     if (info && u) {
       const days = Math.round((Date.now() - new Date(info.pushed_at)) / 864e5);
-      u.textContent = `Last push ${days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`}, live from GitHub.`;
+      u.textContent = days === 0 ? 'Fresh code, pushed today.'
+        : days === 1 ? 'Last push yesterday, still warm.'
+        : days < 14 ? `Last push ${days} days ago.`
+        : `Last push ${days} days ago. Resting, not abandoned.`;
     }
   } catch { /* offline or rate limited */ }
 }

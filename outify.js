@@ -17,7 +17,7 @@ const PROGS = { // chords as semitones from the root, lowest note first
 const BEATS = 32, LINE = 8; // 8 bars of 4/4, one lyric line every 2 bars
 const dur = (t) => (BEATS * 60) / t.bpm;
 const OMEGA = 200; // 33⅓ rpm in degrees per second
-const VOL = 0.5;
+const VOL = 0.8;
 
 const sec = $('#outify'), rec = $('#ofy-record'), disc = $('.record__disc', rec), arm = $('#ofy-arm');
 const now = $('#ofy-now'), linesEl = $('#ofy-lines'), side = $('#ofy-side');
@@ -40,65 +40,53 @@ const trackBtns = TRACKS.map((t, i) => {
   return b;
 });
 
-/* ---------- synth: each track is rendered once into a buffer, so scratching can bend its speed ---------- */
+/* ---------- synth: each track is computed sample by sample once, so scratching can bend its speed.
+   Plain JS instead of OfflineAudioContext: thousands of audio nodes took seconds to render, this takes milliseconds ---------- */
 const SR = 44100, buffers = [];
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);
-async function render(t) {
-  const beat = 60 / t.bpm, len = dur(t);
-  const ac = new OfflineAudioContext(1, Math.ceil(len * SR), SR);
-  const out = ac.createDynamicsCompressor();
-  out.connect(ac.destination);
-  const noise = ac.createBuffer(1, SR, SR);
-  const nd = noise.getChannelData(0);
-  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  const env = (at, len, vol, atk = 0.005) => {
-    const g = ac.createGain();
-    g.gain.setValueAtTime(0, at);
-    g.gain.linearRampToValueAtTime(vol, at + atk);
-    g.gain.exponentialRampToValueAtTime(0.0001, at + len);
-    g.connect(out);
-    return g;
+const TAU = Math.PI * 2;
+const tri = (ph) => 1 - 4 * Math.abs((ph % 1) - 0.5);
+const noise = () => Math.random() * 2 - 1;
+function render(t) {
+  const beat = 60 / t.bpm, len = dur(t), n = Math.ceil(len * SR), out = new Float32Array(n);
+  const add = (at, secs, fn) => {
+    const i0 = Math.floor(at * SR), m = Math.min(n - i0, Math.ceil(secs * SR));
+    for (let k = 0; k < m; k++) out[i0 + k] += fn(k / SR);
   };
-  const tone = (type, f, at, len, vol, cut, atk) => {
-    const o = ac.createOscillator(), fl = ac.createBiquadFilter();
-    o.type = type; o.frequency.value = f; fl.frequency.value = cut;
-    o.connect(fl).connect(env(at, len, vol, atk));
-    o.start(at); o.stop(at + len + 0.05);
-  };
-  const hit = (at, len, vol, type, f) => {
-    const s = ac.createBufferSource(), fl = ac.createBiquadFilter();
-    s.buffer = noise; fl.type = type; fl.frequency.value = f;
-    s.connect(fl).connect(env(at, len, vol, 0.001));
-    s.start(at, Math.random() * 0.5); s.stop(at + len + 0.05);
-  };
-  const kick = (at) => {
-    const o = ac.createOscillator();
-    o.frequency.setValueAtTime(150, at);
-    o.frequency.exponentialRampToValueAtTime(45, at + 0.12);
-    o.connect(env(at, 0.35, 0.9, 0.002));
-    o.start(at); o.stop(at + 0.4);
-  };
+  const fade = (tt, secs) => Math.exp((-5 * tt) / secs);
+  const kick = (at) => add(at, 0.35, (tt) => Math.sin(TAU * (45 * tt + 3.15 * (1 - Math.exp(-tt / 0.03)))) * 0.9 * fade(tt, 0.35));
+  const snare = (at) => add(at, 0.18, (tt) => (noise() * 0.7 + Math.sin(TAU * 190 * tt) * 0.3) * 0.3 * fade(tt, 0.18));
+  const hat = (at, secs, vol) => { let prev = 0; add(at, secs, (tt) => { const r = noise(), v = r - prev; prev = r; return v * vol * fade(tt, secs); }); };
+  const voice = (f, at, secs, vol, attack, wave = tri) => { let y = 0; add(at, secs, (tt) => { y += (wave(f * tt) - y) * 0.3; return y * vol * Math.min(1, tt / attack) * fade(tt, secs); }); };
+  const square = (ph) => (ph % 1 < 0.5 ? 1 : -1);
   const prog = PROGS[t.prog];
   for (let b = 0; b < BEATS; b++) {
     const at = b * beat, chord = prog[Math.floor(b / LINE)], swing = t.four ? 0.5 : 0.58;
     if (t.four || b % 2 === 0) kick(at);
-    if (b % 2 === 1) hit(at, 0.18, 0.3, 'bandpass', 1800);
-    hit(at, 0.04, 0.1, 'highpass', 7000);
-    hit(at + beat * swing, t.four ? 0.12 : 0.04, t.four ? 0.12 : 0.06, 'highpass', 8000);
-    tone('triangle', hz(t.root - 24 + chord[0]), at + (t.four ? beat / 2 : 0), beat * 0.45, 0.4, 700);
-    if (b % LINE === 0) chord.forEach((n) => tone('triangle', hz(t.root + n), at, beat * LINE, 0.08, 1800, 0.4));
-    if (t.arp) for (let k = 0; k < 4; k++) tone('square', hz(t.root + 12 + chord[(b * 4 + k) % 3]), at + (k * beat) / 4, beat / 5, 0.035, 2600);
+    if (b % 2 === 1) snare(at);
+    hat(at, 0.04, 0.1);
+    hat(at + beat * swing, t.four ? 0.12 : 0.04, t.four ? 0.12 : 0.06);
+    voice(hz(t.root - 24 + chord[0]), at + (t.four ? beat / 2 : 0), beat * 0.45, 0.45, 0.005);
+    if (b % LINE === 0) chord.forEach((m) => voice(hz(t.root + m), at, beat * LINE, 0.09, 0.4));
+    if (t.arp) for (let k = 0; k < 4; k++) voice(hz(t.root + 12 + chord[(b * 4 + k) % 3]), at + (k * beat) / 4, beat / 5, 0.05, 0.003, square);
   }
-  for (let k = 0; k < len * 12; k++) hit(Math.random() * len, 0.003, Math.random() * 0.12, 'highpass', 2500); // vinyl crackle
-  return ac.startRendering();
+  for (let k = 0; k < len * 12; k++) add(Math.random() * len, 0.002, () => noise() * 0.12); // vinyl crackle
+  for (let i = 0; i < n; i++) out[i] = Math.tanh(out[i]); // soft clip instead of a compressor
+  return out;
 }
-const load = (i) => (buffers[i] ??= render(TRACKS[i]));
+// shortcut: renders on the main thread (a few ms per track), move to a worker if tracks get much longer
+const load = (i) => (buffers[i] ??= Promise.resolve().then(() => {
+  const data = render(TRACKS[i]), buf = ctx.createBuffer(1, data.length, SR);
+  buf.getChannelData(0).set(data);
+  return buf;
+}));
 
 let ctx = null, master = null, src = null, srcHead = 0;
 function audio() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC || !window.OfflineAudioContext) return null;
+    if (!AC) return null;
+    if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iOS: play even when the ring switch is on silent
     ctx = new AC();
     master = ctx.createGain();
     master.gain.value = 0;

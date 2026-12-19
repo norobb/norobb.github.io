@@ -1,6 +1,6 @@
 # norobb.github.io
 
-My personal site: who I am, Untis Neo, Dayflow, and 3D shapes you can spin, a scroll-driven 3D phone and physics blocks.
+My personal site: who I am, Untis Neo, Dayflow, Outify as a playable turntable, and 3D shapes you can spin, a scroll-driven 3D phone and physics blocks.
 
 Plain HTML, CSS and JavaScript, no build step. GitHub Pages serves the `main` branch as it is.
 
@@ -9,6 +9,7 @@ Plain HTML, CSS and JavaScript, no build step. GitHub Pages serves the `main` br
 - `hero3d.js`: the three.js hero scene
 - `main.js`: scroll effects, marquee, physics toybox, tilt
 - `toys.js`: small interactive bits (runs after `main.js`)
+- `outify.js`: the Outify turntable, Web Audio beats, synced lyrics, signal chain (runs after `main.js`)
 - `images/`: app screenshots
 
 Preview locally: `python3 -m http.server` and open http://localhost:8000

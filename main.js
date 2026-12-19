@@ -172,7 +172,7 @@ if (reduced) {
 const io = new IntersectionObserver((es) => es.forEach((e) => {
   if (e.isIntersecting) { e.target.classList.add('is-seen'); io.unobserve(e.target); }
 }), { rootMargin: '0px 0px -15%' });
-$$('.facts, .feature-chips, .more').forEach((el) => io.observe(el));
+$$('.facts, .feature-chips, .more, .sleeves').forEach((el) => io.observe(el));
 
 /* ---------- 3D tilt, eased ---------- */
 $$('[data-tilt], [data-tilt-soft]').forEach((el) => {
@@ -292,6 +292,18 @@ async function gh(repo, el) {
     const last = commits.ok && commits.headers.get('link')?.match(/page=(\d+)>; rel="last"/);
     const c = $('[data-gh="commits"]', el);
     if (last && c) c.textContent = last[1];
+    const put = (k, v) => $$(`[data-gh="${k}"]`, el).forEach((n) => { n.textContent = v; });
+    if ($('[data-gh^="release"]', el)) fetch(`https://api.github.com/repos/norobb/${repo}/releases?per_page=100`).then((r) => (r.ok ? r.json() : null))
+      .then((all) => {
+        const list = all?.filter((r) => !r.draft && !r.prerelease); // newest first
+        if (!list?.length) return;
+        const day = (r) => Date.parse(r.created_at.slice(0, 10));
+        put('releases', list.length);
+        put('release', list[0].tag_name.replace(/^v|-norobb$/g, ''));
+        put('release-days', Math.round((day(list[0]) - day(list.at(-1))) / 864e5) + 1);
+      }).catch(() => {});
+    if ($('[data-gh="mine"]', el)) fetch(`https://api.github.com/repos/norobb/${repo}/commits?author=norobb&per_page=1`)
+      .then((r) => { const n = r.ok && r.headers.get('link')?.match(/page=(\d+)>; rel="last"/); if (n) put('mine', n[1]); }).catch(() => {});
     const u = $('[data-gh="updated"]', el);
     if (info && u) {
       const days = Math.round((Date.now() - new Date(info.pushed_at)) / 864e5);

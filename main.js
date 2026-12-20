@@ -323,7 +323,7 @@ const STACK = {
   ts: ['TypeScript', ' with React powers the Dayflow web demo.'],
   js: ['JavaScript', ' is my Navigium helper, a userscript for the vocab trainer.'],
   c: ['C and C++', ' go on microcontrollers, like my ESP32 security key.'],
-  swift: ['Swift', ' made Googly Eyes for iPhone and Mac.'],
+  swift: ['Swift', ' made Googly Eyes for iPhone and Mac, which now runs on Android and Linux too.'],
 };
 const out = $('#stack-out');
 const toybox = $('#toybox');

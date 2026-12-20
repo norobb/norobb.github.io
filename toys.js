@@ -286,6 +286,7 @@ toybox?.addEventListener('abc', () => {
   wrap.querySelector('.egg__x').addEventListener('click', close);
   toybox.classList.add('is-egg');
   toybox.append(wrap);
+  egg('kody');
 });
 
 // three quick taps on the phone screen
@@ -295,7 +296,7 @@ screen?.addEventListener('click', (e) => {
   if (e.target.closest('.egg')) return;
   const now = performance.now();
   taps = [...taps.filter((t) => now - t < 900), now];
-  if (taps.length >= 3) { taps = []; arcade(screen, flappy(), { label: 'Flappy', cls: 'egg--phone' }); }
+  if (taps.length >= 3) { taps = []; arcade(screen, flappy(), { label: 'Flappy', cls: 'egg--phone' }); egg('flappy'); }
 });
 
 // five clicks on the big name in the footer
@@ -304,7 +305,7 @@ let marks = [];
 mark?.addEventListener('click', () => {
   const now = performance.now();
   marks = [...marks.filter((t) => now - t < 1500), now];
-  if (marks.length >= 5) { marks = []; arcade(document.body, dash(), { label: 'Dash', cls: 'egg--fixed' }); }
+  if (marks.length >= 5) { marks = []; arcade(document.body, dash(), { label: 'Dash', cls: 'egg--fixed' }); egg('dash'); }
 });
 
 // typed sequences: the Konami code, and my name
@@ -314,8 +315,8 @@ let keys = [];
 addEventListener('keydown', (e) => {
   if (e.target.closest?.('input, textarea, [contenteditable], .egg')) return;
   keys = [...keys, e.key.length === 1 ? e.key.toLowerCase() : e.key].slice(-10);
-  if (keys.join(' ') === KONAMI) { keys = []; party(); }
-  if (keys.slice(-4).join('') === 'noah') { keys = []; wave(); }
+  if (keys.join(' ') === KONAMI) { keys = []; party(); egg('konami'); }
+  if (keys.slice(-4).join('') === 'noah') { keys = []; wave(); egg('noah'); }
 });
 
 function party() {

@@ -8,7 +8,7 @@ Plain HTML, CSS and JavaScript, no build step. GitHub Pages serves the `main` br
 - `style.css`, `tokens.css`, `base.css`: styles (colours and fonts live in `tokens.css`)
 - `hero3d.js`: the three.js hero scene
 - `main.js`: scroll effects, marquee, physics toybox, tilt
-- `toys.js`: small interactive bits (runs after `main.js`)
+- `toys.js`: small interactive bits and most easter eggs (runs after `main.js`; the egg counter, `egg(id)`, lives in `main.js`)
 - `outify.js`: the Outify turntable, Web Audio beats, synced lyrics, signal chain (runs after `main.js`)
 - `images/`: app screenshots
 

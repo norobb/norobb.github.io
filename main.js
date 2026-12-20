@@ -459,3 +459,54 @@ function tear(el, seed, depth = 12) {
   el.style.clipPath = `polygon(${pts.join(',')}, 100% 100%, 0% 100%)`;
 }
 $$('[data-tear]').forEach((el, i) => tear(el, 7919 * (i + 3)));
+
+/* ---------- easter egg hunt: toys.js and outify.js call egg(id); found ones stay in localStorage ---------- */
+const EGGS = [ // in the order the tips point to them, easiest first
+  { id: 'flappy', name: 'Flappy', c: 'var(--color-accent)', tip: 'The phone in Untis Neo has more on it than timetables. Knock a few times.' },
+  { id: 'backwards', name: 'the hidden track', c: 'var(--color-accent-3)', tip: 'Some records hide a message when they spin the wrong way round.' },
+  { id: 'kody', name: 'Kody Runner', c: 'var(--color-mint)', tip: 'The toy box is a mess. A librarian would tidy it up.' },
+  { id: 'dash', name: 'Dash', c: 'var(--color-accent-2)', tip: 'The big name at the very bottom is ticklish.' },
+  { id: 'noah', name: 'the wave', c: 'var(--color-sand)', tip: 'Say my name. Typing counts, the hero is listening.' },
+  { id: 'konami', name: 'the party', c: 'var(--color-ink)', tip: 'Gamers from 1986 know a code with a lot of arrows in it.' },
+];
+const found = (() => { try { return new Set(JSON.parse(localStorage.getItem('norobb-eggs')) || []); } catch { return new Set(); } })();
+const EGG_SVG = '<svg viewBox="0 0 20 26" aria-hidden="true"><path d="M10 1C4.6 1 1 9.2 1 15.6 1 21.1 5 25 10 25s9-3.9 9-9.4C19 9.2 15.4 1 10 1Z"/><circle cx="6.5" cy="13" r="1.4"/><circle cx="12.5" cy="9" r="1.1"/><circle cx="13" cy="18" r="1.6"/></svg>';
+const eggRow = () => EGGS.map((e) => `<span class="egg-dot" data-egg="${e.id}" style="--c:${e.c}">${EGG_SVG}</span>`).join('');
+const nextTip = () => EGGS.find((e) => !found.has(e.id))?.tip;
+
+const hunt = $('#hunt');
+hunt.querySelector('.hunt__eggs').innerHTML = eggRow();
+const chip = document.createElement('aside');
+chip.className = 'eggchip';
+chip.setAttribute('aria-label', 'Easter eggs found');
+chip.innerHTML = `<button type="button" class="eggchip__btn" aria-expanded="false"><span class="eggchip__eggs">${eggRow()}</span><span class="eggchip__n"></span></button>`
+  + '<div class="eggchip__card" role="status"><p class="eggchip__title"></p><p class="eggchip__tip"></p></div>';
+document.body.append(chip);
+const chipBtn = $('.eggchip__btn', chip);
+let chipTimer = 0;
+const openChip = (open) => { chip.classList.toggle('is-open', open); chipBtn.setAttribute('aria-expanded', String(open)); };
+chipBtn.addEventListener('click', () => { clearTimeout(chipTimer); openChip(!chip.classList.contains('is-open')); });
+
+function paintEggs(fresh) {
+  const n = found.size, all = n === EGGS.length, tip = nextTip();
+  $$('.egg-dot').forEach((d) => d.classList.toggle('is-found', found.has(d.dataset.egg)));
+  $('#hunt-n').textContent = n;
+  $('#hunt-tip').textContent = all ? 'You found every one. You know this site better than I do.' : `${n ? 'Next tip' : 'Start here'}: ${tip}`;
+  $('.eggchip__n', chip).textContent = `${n}/${EGGS.length}`;
+  $('.eggchip__title', chip).textContent = fresh ? `You found ${EGGS.find((e) => e.id === fresh).name}. ${n} of ${EGGS.length}.` : `${n} of ${EGGS.length} found`;
+  $('.eggchip__tip', chip).textContent = all ? 'That was all of them. Thanks for poking around.' : `Tip: ${tip}`;
+  chip.hidden = !n;
+  if (fresh && !reduced) $$(`.egg-dot[data-egg="${fresh}"] svg`).forEach((s) => s.animate(
+    [{ transform: 'scale(1)' }, { transform: 'scale(1.6) rotate(-14deg)', offset: 0.35 }, { transform: 'scale(1)' }],
+    { duration: 700, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' }));
+}
+function egg(id) {
+  if (found.has(id)) return;
+  found.add(id);
+  try { localStorage.setItem('norobb-eggs', JSON.stringify([...found])); } catch { /* private mode: counts for this visit only */ }
+  paintEggs(id);
+  clearTimeout(chipTimer);
+  openChip(true);
+  chipTimer = setTimeout(() => openChip(false), 8000);
+}
+paintEggs();

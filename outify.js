@@ -10,6 +10,9 @@ const TRACKS = [
   { side: 'B', title: 'Knows your taste', bpm: 100, root: 59, prog: 'minor', arp: true, lines: ['Search ranked by what you play', 'The version you would pick comes first', '“New for you” on the home screen', 'and other people’s profiles too'] },
   { side: 'B', title: 'Your recap', bpm: 86, root: 60, prog: 'major', lines: ['Minutes, plays and top artists', 'Your top songs and podcasts', 'for the year or the last 30 days', 'Thanks for listening ♪'] },
 ];
+// the easter egg: spin the record backwards and this track appears, played in reverse
+const HIDDEN = { side: 'B', n: 'B5', title: 'sdrawkcaB', bpm: 90, root: 57, prog: 'minor', arp: true, rev: true, lines: ['You spun it the wrong way round', 'and found the track nobody lists', 'Every page hides a few more of these', 'Keep poking around ♪'] };
+const no = (t, i) => t.n || `${t.side}${(i % 4) + 1}`;
 const PROGS = { // chords as semitones from the root, lowest note first
   minor: [[0, 3, 7], [-4, 0, 3], [3, 7, 10], [-2, 2, 5]],
   major: [[0, 4, 7], [-5, -1, 2], [-3, 0, 4], [-7, -3, 0]],
@@ -26,19 +29,27 @@ const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(
 const lrc = (s) => `[${String(Math.floor(s / 60)).padStart(2, '0')}:${(s % 60).toFixed(2).padStart(5, '0')}]`;
 
 /* ---------- tracklist ---------- */
-const trackBtns = TRACKS.map((t, i) => {
+const addTrack = (t, i) => {
   const li = document.createElement('li');
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'trk';
   b.innerHTML = '<span class="trk__n"></span><span class="trk__t"></span><span class="trk__d"></span><span class="trk__eq" aria-hidden="true"><i></i><i></i><i></i></span>';
-  b.querySelector('.trk__n').textContent = `${t.side}${(i % 4) + 1}`;
+  b.querySelector('.trk__n').textContent = no(t, i);
   b.querySelector('.trk__t').textContent = t.title;
   b.querySelector('.trk__d').textContent = fmt(dur(t));
   b.addEventListener('click', () => (st.i === i && st.on ? lift() : drop(i)));
   li.append(b);
   $(t.side === 'A' ? '#ofy-tracks-a' : '#ofy-tracks-b').append(li);
   return b;
-});
+};
+const trackBtns = TRACKS.map(addTrack);
+function unlock() {
+  if (TRACKS.includes(HIDDEN)) return;
+  TRACKS.push(HIDDEN);
+  trackBtns.push(addTrack(HIDDEN, TRACKS.length - 1));
+  egg('backwards');
+  drop(TRACKS.length - 1);
+}
 
 /* ---------- synth: each track is computed sample by sample once, so scratching can bend its speed.
    Plain JS instead of OfflineAudioContext: thousands of audio nodes took seconds to render, this takes milliseconds ---------- */
@@ -72,6 +83,7 @@ function render(t) {
   }
   for (let k = 0; k < len * 12; k++) add(Math.random() * len, 0.002, () => noise() * 0.12); // vinyl crackle
   for (let i = 0; i < n; i++) out[i] = Math.tanh(out[i]); // soft clip instead of a compressor
+  if (t.rev) out.reverse();
   return out;
 }
 // shortcut: renders on the main thread (a few ms per track), move to a worker if tracks get much longer
@@ -133,7 +145,7 @@ function ui() {
   trackBtns.forEach((b, k) => { b.setAttribute('aria-pressed', String(k === st.i && st.on)); b.classList.toggle('is-cued', k === st.i); });
   sec.classList.toggle('is-playing', st.on);
   side.textContent = `Side ${t ? t.side : 'A'}`;
-  now.textContent = st.on ? `Now playing ${t.side}${(st.i % 4) + 1}, ${t.title}` : t ? `Needle up on ${t.title}.` : 'Needle up. Pick a track.';
+  now.textContent = st.on ? `Now playing ${no(t, st.i)}, ${t.title}` : t ? `Needle up on ${t.title}.` : 'Needle up. Pick a track.';
   playBtn.textContent = st.on ? 'Lift the needle' : 'Drop the needle';
 }
 function showLyrics() {
@@ -164,7 +176,7 @@ const angleAt = (e) => {
 };
 rec.addEventListener('pointerdown', (e) => {
   rec.setPointerCapture(e.pointerId);
-  st.drag = { a: angleAt(e), acc: 0, moved: 0 };
+  st.drag = { a: angleAt(e), acc: 0, moved: 0, back: 0 };
   audio();
 });
 rec.addEventListener('pointermove', (e) => {
@@ -173,6 +185,8 @@ rec.addEventListener('pointermove', (e) => {
   const d = ((a - st.drag.a + 540) % 360) - 180;
   st.drag.a = a; st.drag.acc += d; st.drag.moved += Math.abs(d);
   st.angle += d;
+  st.drag.back = Math.max(0, st.drag.back - d); // degrees turned backwards, forward turns pay it off
+  if (st.drag.back > 720) unlock();
 });
 const release = () => {
   if (!st.drag) return;

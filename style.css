@@ -399,6 +399,14 @@ mark { background: color-mix(in oklab, var(--color-accent) 75%, transparent); co
 .close__name { display: flex; perspective: 900px; font-size: clamp(3.5rem, 12vw, 7rem); font-weight: 600; letter-spacing: var(--tracking-display); line-height: 0.95; min-width: 0; max-width: 100%; overflow-wrap: break-word; }
 .close__name span { display: inline-block; transform-origin: 50% 100%; }
 .close__inner .text-link { color: inherit; }
+.note-form { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); width: 100%; margin-top: var(--space-md); padding-top: var(--space-lg); border-top: 2px dashed oklch(20% 0.014 255 / 0.3); }
+.note-form__title { font-size: var(--text-title); font-weight: 600; line-height: 1.2; margin-bottom: var(--space-xs); }
+.note-form label { font-weight: 600; font-size: var(--text-sm); }
+.note-form__opt { font-weight: 400; }
+.note-form :is(textarea, input) { width: 100%; padding: var(--space-sm); border: 2px solid var(--color-ink); border-radius: var(--radius-input); background: oklch(99% 0.01 95 / 0.75); color: var(--color-ink); font: inherit; resize: vertical; }
+.note-form :is(textarea, input):focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.note-form .btn { margin-top: var(--space-sm); }
+.note-form__trap { position: absolute; left: -9999px; width: 1px; height: 1px; }
 
 /* ---------- footer (mast) ---------- */
 .footer { padding-block: var(--space-3xl) var(--space-xl); }

@@ -430,6 +430,26 @@ $('#copy-name').addEventListener('click', async () => {
   catch { status.textContent = 'Copy didn’t work here. My Discord is norobb.'; }
 });
 
+/* ---------- message form (FormSubmit, mails it to me) ---------- */
+$('#note-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.currentTarget, status = $('#note-status'), btn = $('button', form);
+  const data = Object.fromEntries(new FormData(form));
+  if (data._honey) return; // bots fill the hidden field
+  btn.disabled = true; status.textContent = 'Sending…';
+  try {
+    const r = await fetch(form.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ ...data, _subject: 'New message from norobb.github.io', _template: 'table' }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || String(j.success) !== 'true') throw new Error(j.message);
+    form.reset(); status.textContent = 'Sent. Thanks, I’ll read it soon.';
+  } catch { status.textContent = 'That didn’t go through. Try again, or add norobb on Discord.'; }
+  btn.disabled = false;
+});
+
 /* ---------- torn paper edges ---------- */
 function tear(el, seed, depth = 12) {
   let s = seed;

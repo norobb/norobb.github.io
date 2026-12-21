@@ -312,11 +312,39 @@ mark?.addEventListener('click', () => {
 const PALETTE = ['#f3cf3f', '#ef6a4c', '#3b6fd8', '#5ec98a', '#1f2330'];
 const KONAMI = 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a';
 let keys = [];
-addEventListener('keydown', (e) => {
-  if (e.target.closest?.('input, textarea, [contenteditable], .egg')) return;
-  keys = [...keys, e.key.length === 1 ? e.key.toLowerCase() : e.key].slice(-10);
+function push(k) {
+  keys = [...keys, k].slice(-10);
   if (keys.join(' ') === KONAMI) { keys = []; party(); egg('konami'); }
   if (keys.slice(-4).join('') === 'noah') { keys = []; wave(); egg('noah'); }
+}
+addEventListener('keydown', (e) => {
+  if (e.target.closest?.('input, textarea, [contenteditable], .egg')) return;
+  push(e.key.length === 1 ? e.key.toLowerCase() : e.key);
+});
+
+// on a phone the Konami code is swiped: a swipe is an arrow (the way the finger moves), a tap is B, then A
+const OWN_GESTURES = 'input, textarea, button, a, .egg, #toybox, #ofy-record, .tt, .hero h1';
+let touch0 = null;
+addEventListener('touchstart', (e) => {
+  const t = e.touches[0];
+  touch0 = e.touches.length === 1 && !e.target.closest?.(OWN_GESTURES) ? { x: t.clientX, y: t.clientY, at: performance.now() } : null;
+}, { passive: true });
+addEventListener('touchend', (e) => {
+  if (!touch0 || performance.now() - touch0.at > 900) return;
+  const t = e.changedTouches[0], dx = t.clientX - touch0.x, dy = t.clientY - touch0.y;
+  touch0 = null;
+  const ax = Math.abs(dx), ay = Math.abs(dy);
+  if (Math.max(ax, ay) < 12) return push(keys.at(-1) === 'b' ? 'a' : 'b');
+  if (Math.max(ax, ay) < 40) return;
+  push(ay > ax ? (dy < 0 ? 'ArrowUp' : 'ArrowDown') : (dx < 0 ? 'ArrowLeft' : 'ArrowRight'));
+}, { passive: true });
+
+// my name also works by clicking or tapping the letters of the big hello in order
+$('.hero h1')?.addEventListener('click', (e) => {
+  const ch = e.target.closest('.char');
+  if (!ch) return;
+  if (!reduced) ch.animate([{ transform: 'none' }, { transform: 'translateY(-0.18em) rotate(-6deg)', offset: 0.4 }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
+  push(ch.textContent.toLowerCase());
 });
 
 function party() {
@@ -344,5 +372,122 @@ function wave() {
     ], { duration: 700, delay: i * 45, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
     setTimeout(() => { ch.style.color = ''; }, 2600 + i * 45);
   });
+}
+
+/* ---------- Untis Neo: a made-up week to poke at, plus the grade calculator ---------- */
+const tt = $('#tt');
+if (tt) {
+  const SUBJ = { // short, name, teacher, room, colour
+    ma: ['Ma', 'Maths', 'Mr Kraus', 'R 204', 'var(--color-accent)'],
+    de: ['De', 'German', 'Ms Vogel', 'R 108', 'var(--color-accent-3)'],
+    en: ['En', 'English', 'Ms Hart', 'R 112', 'var(--color-sugar)'],
+    es: ['Es', 'Spanish', 'Ms Ortega', 'R 115', 'var(--color-sand)'],
+    bio: ['Bio', 'Biology', 'Mr Lenz', 'Lab 2', 'var(--color-mint)'],
+    ph: ['Ph', 'Physics', 'Ms Roth', 'Lab 1', 'var(--color-hill-2)'],
+    info: ['CS', 'Computer science', 'Mr Becker', 'R 010', 'var(--color-paper-3)'],
+    sp: ['PE', 'Sport', 'Mr Brandt', 'Gym', 'var(--color-kraft)'],
+  };
+  const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  const TIMES = ['08:00', '08:45', '08:50', '09:35', '09:55', '10:40', '10:45', '11:30', '11:50', '12:35'];
+  const WEEK = [
+    ['ma', 'en', 'de', 'bio', 'sp'], ['es', 'ma', 'ph', 'en', 'info'], ['de', 'bio', 'ma', 'es', 'sp'],
+    ['en', 'ph', 'de', 'ma', 'info'], ['bio', 'es', 'en', 'de', 'ma'],
+  ];
+  const SPECIAL = { '2-2': { out: true }, '3-0': { room: 'R 009' }, '1-2': { exam: true }, '4-0': { exam: true } }; // "day-period"
+  const hidden = new Set();
+  const grid = $('#tt-grid'), detail = $('#tt-detail'), hiddenEl = $('#tt-hidden'), nextEl = $('#tt-next');
+  const today = (new Date().getDay() + 6) % 7; // Monday is 0
+  const until = (d) => { const n = (d - today + 7) % 7; return n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`; };
+  let picked = null, partied = false;
+
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+  function render() {
+    const kids = [el('span', 'tt__corner')];
+    DAYS.forEach((d, i) => kids.push(el('span', `tt__day${i === today ? ' is-today' : ''}`, d.slice(0, 3))));
+    if (hidden.size === Object.keys(SUBJ).length) {
+      const free = el('p', 'tt__free', 'Free week. No lessons left, enjoy it while it lasts.');
+      grid.replaceChildren(...kids, free);
+      if (!partied) { partied = true; confetti(reduced ? 30 : 90); egg('freeweek'); }
+    } else {
+      for (let p = 0; p < 5; p++) {
+        kids.push(el('span', 'tt__p', p + 1));
+        for (let d = 0; d < 5; d++) {
+          const key = WEEK[d][p], sp = SPECIAL[`${d}-${p}`] || {};
+          if (hidden.has(key)) { kids.push(el('span', 'tt__gap')); continue; }
+          const [short, name, , room, c] = SUBJ[key];
+          const b = el('button', 'tt__lesson');
+          b.type = 'button';
+          b.style.setProperty('--c', c);
+          b.classList.toggle('is-out', !!sp.out);
+          b.classList.toggle('is-picked', picked === `${d}-${p}`);
+          b.append(el('b', '', short), el('small', '', sp.out ? 'off' : sp.exam ? 'Exam' : sp.room || room));
+          b.setAttribute('aria-label', `${DAYS[d]}, lesson ${p + 1}, ${name}${sp.out ? ', cancelled' : sp.exam ? ', exam' : ''}`);
+          b.addEventListener('click', () => show(d, p));
+          kids.push(b);
+        }
+      }
+      grid.replaceChildren(...kids);
+    }
+    hiddenEl.replaceChildren();
+    if (hidden.size) {
+      hiddenEl.append(el('span', 'tt__hidden-label', 'Hidden:'));
+      for (const k of hidden) {
+        const b = el('button', 'tab', `${SUBJ[k][1]} ×`);
+        b.type = 'button';
+        b.setAttribute('aria-label', `Show ${SUBJ[k][1]} again`);
+        b.addEventListener('click', () => { hidden.delete(k); partied = false; render(); });
+        hiddenEl.append(b);
+      }
+    }
+    const exams = Object.keys(SPECIAL).filter((k) => SPECIAL[k].exam).map((k) => k.split('-').map(Number))
+      .filter(([d, p]) => !hidden.has(WEEK[d][p]))
+      .sort((a, b) => ((a[0] - today + 7) % 7) - ((b[0] - today + 7) % 7));
+    nextEl.textContent = exams.length ? `Next exam: ${SUBJ[WEEK[exams[0][0]][exams[0][1]]][1]}, ${until(exams[0][0])}.` : 'No exams left. Suspicious.';
+  }
+
+  function show(d, p) {
+    picked = `${d}-${p}`;
+    const key = WEEK[d][p], [, name, teacher, room] = SUBJ[key], sp = SPECIAL[picked] || {};
+    const note = sp.out ? 'Cancelled. Sleep in or study, your call.' : sp.room ? `Room changed to ${sp.room} today.` : sp.exam ? `Exam, ${until(d)}. Good luck!` : '';
+    const hide = el('button', 'btn', `Hide ${name} for good`);
+    hide.type = 'button';
+    hide.addEventListener('click', () => {
+      hidden.add(key); picked = null;
+      detail.replaceChildren(el('p', 'tt__hint', `${name} is gone. Bring it back from the list below whenever you like.`));
+      render();
+    });
+    detail.replaceChildren(el('p', 'tt__subj', name), el('p', '', `${DAYS[d]}, ${TIMES[p * 2]} to ${TIMES[p * 2 + 1]}`), el('p', '', `${teacher}, ${sp.room || room}`));
+    if (note) detail.append(el('p', `tt__note${sp.out ? ' is-out' : ''}`, note));
+    detail.append(hide);
+    render();
+    grid.querySelector('.is-picked')?.focus({ preventScroll: true }); // render() rebuilt the button that had focus
+  }
+
+  $('#tt-mode').addEventListener('click', (e) => {
+    const on = tt.classList.toggle('is-dark');
+    e.currentTarget.setAttribute('aria-pressed', String(on));
+  });
+
+  // German grades: 1 is the best, 6 the worst
+  const grades = [2, 1, 3], list = $('#grades-list'), avgEl = $('#grades-avg');
+  function paintGrades() {
+    list.replaceChildren(...grades.map((g, i) => {
+      const li = el('li'), b = el('button', 'grades__g', g);
+      b.type = 'button'; b.dataset.g = g;
+      b.setAttribute('aria-label', `Remove grade ${g}`);
+      b.addEventListener('click', () => { grades.splice(i, 1); paintGrades(); });
+      li.append(b);
+      return li;
+    }));
+    if (!grades.length) { avgEl.textContent = 'No grades yet. Tap a number to add one.'; return; }
+    const avg = grades.reduce((a, b) => a + b, 0) / grades.length;
+    const say = avg <= 1.5 ? 'Top of the class.' : avg <= 2.5 ? 'Solid.' : avg <= 3.5 ? 'Fine, keep going.' : avg <= 4.4 ? 'Time to ask the AI assistant for help.' : 'Maybe just hide the subject?';
+    avgEl.textContent = `Average ${avg.toFixed(2)}. ${say}`;
+  }
+  $$('[data-grade]').forEach((b) => b.addEventListener('click', () => { if (grades.length < 16) grades.push(Number(b.dataset.grade)); paintGrades(); }));
+
+  render();
+  paintGrades();
 }
 })();

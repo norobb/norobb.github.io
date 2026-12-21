@@ -168,6 +168,27 @@ if (reduced) {
   requestAnimationFrame(raf);
 }
 
+/* ---------- Untis steps: a click scrolls to where that screen shows ---------- */
+$$('.steps__go').forEach((b, k) => b.addEventListener('click', () => {
+  const q = (k + 0.5) / 3, u = box.untis;
+  const y = box.wide ? u.top + q * (u.h - box.vh) : (0.2 + 0.6 * q) * (box.vh + u.h) - box.vh + u.top;
+  if (lenis) lenis.scrollTo(y); else scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
+}));
+
+/* ---------- my local time (Germany and Spain share a clock) ---------- */
+const clockEl = $('#noah-time');
+function clock() {
+  const now = new Date(), zone = { timeZone: 'Europe/Berlin' };
+  const t = now.toLocaleTimeString('en-GB', { ...zone, hour: '2-digit', minute: '2-digit' });
+  const h = Number(t.slice(0, 2)), weekend = /Sat|Sun/.test(now.toLocaleDateString('en-GB', { ...zone, weekday: 'short' }));
+  const what = h < 7 ? 'so I’m asleep, or should be'
+    : h < 14 && !weekend ? 'so I’m probably at school'
+    : h < 19 ? 'so I’m probably out or tinkering'
+    : h < 23 ? 'so I’m probably coding' : 'so I’m coding when I should be asleep';
+  clockEl.textContent = `It’s ${t} for me right now, ${what}.`;
+}
+if (clockEl) { clock(); setInterval(clock, 30000); }
+
 /* ---------- reveal once: facts, chips, cards ---------- */
 const io = new IntersectionObserver((es) => es.forEach((e) => {
   if (e.isIntersecting) { e.target.classList.add('is-seen'); io.unobserve(e.target); }
@@ -364,8 +385,17 @@ function physics() {
   let held = null, touched = false, tick = 0;
   // once the blocks have been moved and settle in A to Z order, eggs.js takes over the box
   const az = toys.map((t) => t.textContent).sort((a, b) => a.localeCompare(b)).join();
-  const sorted = () => !held && bodies.every((b) => b.speed < 0.2)
-    && [...bodies].sort((a, b) => a.position.x - b.position.x).map((b) => b.el.textContent).join() === az;
+  // reading order: rows top to bottom, left to right inside a row, so a narrow phone box can hold the order in a few rows
+  const reading = () => {
+    const rows = [];
+    for (const b of [...bodies].sort((p, q) => p.position.y - q.position.y)) {
+      const row = rows.at(-1);
+      if (row && b.position.y - row[0].position.y < b.h * 0.6) row.push(b); else rows.push([b]);
+    }
+    return rows.flatMap((r) => r.sort((p, q) => p.position.x - q.position.x)).map((b) => b.el.textContent).join();
+  };
+  const byX = () => [...bodies].sort((p, q) => p.position.x - q.position.x).map((b) => b.el.textContent).join();
+  const sorted = () => !held && bodies.every((b) => b.speed < 0.2) && (byX() === az || reading() === az);
   toys.forEach((el, i) => {
     el.addEventListener('pointerdown', (e) => {
       const r = toybox.getBoundingClientRect();
@@ -461,18 +491,20 @@ function tear(el, seed, depth = 12) {
 $$('[data-tear]').forEach((el, i) => tear(el, 7919 * (i + 3)));
 
 /* ---------- easter egg hunt: toys.js and outify.js call egg(id); found ones stay in localStorage ---------- */
-const EGGS = [ // in the order the tips point to them, easiest first
+const EGGS = [ // in the order the tips point to them, easiest first; touch: the tip for phones, where it differs
   { id: 'flappy', name: 'Flappy', c: 'var(--color-accent)', tip: 'The phone in Untis Neo has more on it than timetables. Knock a few times.' },
+  { id: 'freeweek', name: 'the free week', c: 'var(--color-sugar)', tip: 'Untis Neo lets you hide a subject in the made-up week. What if you hide all of them?' },
   { id: 'backwards', name: 'the hidden track', c: 'var(--color-accent-3)', tip: 'Some records hide a message when they spin the wrong way round.' },
   { id: 'kody', name: 'Kody Runner', c: 'var(--color-mint)', tip: 'The toy box is a mess. A librarian would tidy it up.' },
   { id: 'dash', name: 'Dash', c: 'var(--color-accent-2)', tip: 'The big name at the very bottom is ticklish.' },
-  { id: 'noah', name: 'the wave', c: 'var(--color-sand)', tip: 'Say my name. Typing counts, the hero is listening.' },
-  { id: 'konami', name: 'the party', c: 'var(--color-ink)', tip: 'Gamers from 1986 know a code with a lot of arrows in it.' },
+  { id: 'noah', name: 'the wave', c: 'var(--color-sand)', tip: 'Say my name. Typing counts, the hero is listening.', touch: 'Say my name. Tap it out, letter by letter, in the big hello at the top.' },
+  { id: 'konami', name: 'the party', c: 'var(--color-ink)', tip: 'Gamers from 1986 know a code with a lot of arrows in it.', touch: 'Gamers from 1986 know a code with a lot of arrows in it. Swipe the arrows, then tap twice for B and A.' },
 ];
 const found = (() => { try { return new Set(JSON.parse(localStorage.getItem('norobb-eggs')) || []); } catch { return new Set(); } })();
 const EGG_SVG = '<svg viewBox="0 0 20 26" aria-hidden="true"><path d="M10 1C4.6 1 1 9.2 1 15.6 1 21.1 5 25 10 25s9-3.9 9-9.4C19 9.2 15.4 1 10 1Z"/><circle cx="6.5" cy="13" r="1.4"/><circle cx="12.5" cy="9" r="1.1"/><circle cx="13" cy="18" r="1.6"/></svg>';
 const eggRow = () => EGGS.map((e) => `<span class="egg-dot" data-egg="${e.id}" style="--c:${e.c}">${EGG_SVG}</span>`).join('');
-const nextTip = () => EGGS.find((e) => !found.has(e.id))?.tip;
+const touchOnly = matchMedia('(hover: none)').matches;
+const nextTip = () => { const e = EGGS.find((x) => !found.has(x.id)); return e && ((touchOnly && e.touch) || e.tip); };
 
 const hunt = $('#hunt');
 hunt.querySelector('.hunt__eggs').innerHTML = eggRow();
@@ -491,6 +523,7 @@ function paintEggs(fresh) {
   const n = found.size, all = n === EGGS.length, tip = nextTip();
   $$('.egg-dot').forEach((d) => d.classList.toggle('is-found', found.has(d.dataset.egg)));
   $('#hunt-n').textContent = n;
+  $('#hunt-total').textContent = EGGS.length;
   $('#hunt-tip').textContent = all ? 'You found every one. You know this site better than I do.' : `${n ? 'Next tip' : 'Start here'}: ${tip}`;
   $('.eggchip__n', chip).textContent = `${n}/${EGGS.length}`;
   $('.eggchip__title', chip).textContent = fresh ? `You found ${EGGS.find((e) => e.id === fresh).name}. ${n} of ${EGGS.length}.` : `${n} of ${EGGS.length} found`;

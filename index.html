@@ -155,9 +155,9 @@
           <p class="lead">My take on a WebUntis app for Android. No trackers, everything stays on your phone.</p>
           <p class="fork-note">A fork of <a class="text-link" href="https://github.com/ninocss/UntisPlus">UntisPlus</a> by nino. Thank you for the beautiful base, nino!</p>
           <ol class="steps">
-            <li class="is-active"><h3>Your week at a glance</h3><p>Every lesson, room and cancellation, light or dark.</p></li>
-            <li><h3>Exams with a countdown</h3><p>Synced from the class register, with the days left.</p></li>
-            <li><h3>Tap a lesson</h3><p>Time, teacher and room, or hide a subject for good.</p></li>
+            <li class="is-active"><h3><button class="steps__go" type="button">Your week at a glance</button></h3><p>Every lesson, room and cancellation, light or dark.</p></li>
+            <li><h3><button class="steps__go" type="button">Exams with a countdown</button></h3><p>Synced from the class register, with the days left.</p></li>
+            <li><h3><button class="steps__go" type="button">Tap a lesson</button></h3><p>Time, teacher and room, or hide a subject for good.</p></li>
           </ol>
           <div class="actions">
             <a class="btn" href="https://github.com/norobb/Untis_Neo/releases/latest">Get the APK</a>
@@ -184,6 +184,30 @@
           <div class="fact"><span class="fact__num" data-gh="commits">129</span><span class="fact__label">commits</span></div>
           <div class="fact"><span class="fact__num" data-gh="releases">13</span><span class="fact__label">releases, now at <span data-gh="release">5.3.2</span></span></div>
           <div class="fact"><span class="fact__num">99%</span><span class="fact__label">Dart, with a little Kotlin</span></div>
+        </div>
+        <div class="tt" id="tt">
+          <div class="tt__head">
+            <div>
+              <h3>Try it on a made-up week</h3>
+              <p class="tt__next" id="tt-next"></p>
+            </div>
+            <button class="tab tt__mode" type="button" id="tt-mode" aria-pressed="false">Dark mode</button>
+          </div>
+          <div class="tt__main">
+            <div class="tt__grid" id="tt-grid"></div>
+            <div class="tt__side">
+              <div class="tt__detail" id="tt-detail" aria-live="polite"><p class="tt__hint">Tap a lesson for its time, teacher and room. You can hide a subject you never want to see again.</p></div>
+              <div class="tt__hidden" id="tt-hidden"></div>
+              <div class="grades">
+                <h4 class="grades__title">Grade calculator</h4>
+                <div class="grades__pad" role="group" aria-label="Add a grade, 1 is best">
+                  <button class="tab" type="button" data-grade="1">1</button><button class="tab" type="button" data-grade="2">2</button><button class="tab" type="button" data-grade="3">3</button><button class="tab" type="button" data-grade="4">4</button><button class="tab" type="button" data-grade="5">5</button><button class="tab" type="button" data-grade="6">6</button>
+                </div>
+                <ul class="grades__list" id="grades-list" aria-label="Your grades, tap one to remove it"></ul>
+                <p class="grades__avg" id="grades-avg" aria-live="polite"></p>
+              </div>
+            </div>
+          </div>
         </div>
         <ul class="feature-chips">
           <li>AI assistant with Gemini or OpenAI</li><li>Homework sync</li><li>Exam countdown</li><li>Absence tracker</li><li>Grade calculator</li><li>Material You colours</li>
@@ -332,6 +356,7 @@
     <section class="close container" id="hi" data-scroll="close" aria-labelledby="close-title">
       <div class="close__inner">
         <h2 id="close-title">Say hi on Discord</h2>
+        <p class="close__time" id="noah-time"></p>
         <p class="close__name" aria-label="norobb"><span aria-hidden="true">n</span><span aria-hidden="true">o</span><span aria-hidden="true">r</span><span aria-hidden="true">o</span><span aria-hidden="true">b</span><span aria-hidden="true">b</span></p>
         <button class="btn btn--ink" type="button" id="copy-name">Copy my username</button>
         <a class="text-link" href="https://discord.com/users/1131843979848200193">Open my Discord profile</a>
@@ -358,7 +383,7 @@
         <li><a href="https://discord.com/users/1131843979848200193">Discord: norobb</a></li>
       </ul>
       <div class="hunt" id="hunt">
-        <p class="hunt__count"><span class="hunt__n" id="hunt-n">0</span> of 6 easter eggs found</p>
+        <p class="hunt__count"><span class="hunt__n" id="hunt-n">0</span> of <span id="hunt-total">7</span> easter eggs found</p>
         <div class="hunt__eggs" aria-hidden="true"></div>
         <p class="hunt__tip" id="hunt-tip"></p>
       </div>

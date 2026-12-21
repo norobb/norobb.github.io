@@ -226,6 +226,71 @@ mark { background: color-mix(in oklab, var(--color-accent) 75%, transparent); co
 .js .feature-chips:not(.is-seen) li { opacity: 0; transform: translateY(20px) rotate(-4deg); }
 .feature-chips li:nth-child(2) { transition-delay: 60ms; } .feature-chips li:nth-child(3) { transition-delay: 120ms; } .feature-chips li:nth-child(4) { transition-delay: 180ms; } .feature-chips li:nth-child(5) { transition-delay: 240ms; } .feature-chips li:nth-child(6) { transition-delay: 300ms; }
 
+/* ---------- Untis steps: the titles jump to their screen ---------- */
+.steps__go { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.steps__go:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.steps__go:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; border-radius: 4px; }
+
+/* ---------- Untis playground: a made-up week, light or dark like the app ---------- */
+.tt {
+  --tt-bg: var(--color-card); --tt-fg: var(--color-ink); --tt-muted: var(--color-muted); --tt-cell: var(--color-paper-2);
+  margin-top: var(--space-2xl); padding: var(--space-xl); border-radius: 32px;
+  background: var(--grain), var(--tt-bg); color: var(--tt-fg); box-shadow: var(--shadow-card);
+  transition: background-color var(--dur-long) var(--ease-out), color var(--dur-long) var(--ease-out);
+}
+.tt.is-dark { --tt-bg: var(--color-ink); --tt-fg: var(--color-on-ink); --tt-muted: var(--color-on-ink-muted); --tt-cell: var(--color-ink-2); }
+.tt__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: var(--space-md); }
+.tt__head h3 { font-size: var(--text-title); }
+.tt__next { margin-top: var(--space-2xs); color: var(--tt-muted); font-weight: 500; }
+.tt__mode { background: var(--tt-cell); color: var(--tt-fg); }
+.tt.is-dark .tt__mode[aria-pressed="true"] { background: var(--color-accent); color: var(--color-ink); }
+.tt__main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-xl); margin-top: var(--space-lg); }
+.tt__grid { display: grid; grid-template-columns: 1.5rem repeat(5, minmax(0, 1fr)); grid-template-rows: auto; grid-auto-rows: minmax(56px, auto); gap: var(--space-2xs); align-content: start; }
+.tt__day { align-self: end; padding-bottom: var(--space-2xs); text-align: center; font-size: var(--text-sm); font-weight: 600; color: var(--tt-muted); }
+.tt__day.is-today { color: var(--tt-fg); text-decoration: underline 3px var(--color-accent-3); text-underline-offset: 0.3em; }
+.tt__p { display: grid; place-items: center; font-family: var(--font-outlier); font-size: var(--text-xs); color: var(--tt-muted); }
+.tt__gap { border-radius: var(--space-sm); box-shadow: inset 0 0 0 2px var(--tt-cell); }
+.tt__lesson {
+  display: grid; place-content: center; gap: 1px; min-width: 0; padding: var(--space-2xs); border: 0; border-radius: var(--space-sm);
+  background: var(--c); color: var(--color-ink); cursor: pointer; text-align: center; line-height: 1.15;
+  transition: translate var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap);
+}
+.tt__lesson b { font-weight: 600; }
+.tt__lesson small { font-size: 0.6875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tt__lesson:hover { translate: 0 -2px; }
+.tt__lesson.is-picked { box-shadow: 0 0 0 3px var(--tt-bg), 0 0 0 6px var(--tt-fg); }
+.tt__lesson.is-out { background: repeating-linear-gradient(-45deg, var(--tt-cell) 0 6px, transparent 6px 12px); color: var(--tt-muted); box-shadow: inset 0 0 0 2px var(--tt-cell); }
+.tt__lesson.is-out b { text-decoration: line-through 2px; }
+.tt__lesson.is-out.is-picked { box-shadow: inset 0 0 0 2px var(--tt-cell), 0 0 0 3px var(--tt-bg), 0 0 0 6px var(--tt-fg); }
+.tt__lesson:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.tt.is-dark .tt__lesson:not(.is-out) { background: color-mix(in oklab, var(--c) 70%, var(--color-ink)); color: var(--color-on-ink); }
+.tt__free { grid-column: 1 / -1; grid-row: 2 / span 5; display: grid; place-items: center; padding: var(--space-xl); text-align: center; font-size: var(--text-xl); font-weight: 600; border-radius: var(--space-md); background: var(--tt-cell); }
+.tt__side { display: grid; gap: var(--space-lg); align-content: start; }
+.tt__detail { display: grid; gap: var(--space-2xs); justify-items: start; min-height: 9.5rem; }
+.tt__detail .btn { margin-top: var(--space-sm); min-height: 44px; }
+.tt.is-dark .tt__detail .btn { box-shadow: 0 var(--edge) 0 0 var(--color-ink-2); }
+.tt__hint, .tt__detail p:not(.tt__subj) { color: var(--tt-muted); }
+.tt__subj { font-size: var(--text-xl); font-weight: 600; }
+.tt__note { font-weight: 600; color: var(--tt-fg) !important; }
+.tt__note.is-out { color: var(--color-accent-3) !important; }
+.tt__hidden { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); }
+.tt__hidden:empty { display: none; }
+.tt__hidden-label { font-size: var(--text-sm); color: var(--tt-muted); margin-right: var(--space-2xs); }
+.tt__hidden .tab { background: var(--tt-cell); color: var(--tt-fg); min-height: 36px; }
+.grades { padding-top: var(--space-lg); border-top: 2px solid var(--tt-cell); }
+.grades__title { font-size: var(--text-lg); font-weight: 600; }
+.grades__pad { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin-top: var(--space-sm); }
+.grades__pad .tab { width: 44px; padding: 0; background: var(--tt-cell); color: var(--tt-fg); font-family: var(--font-outlier); }
+.grades__list { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin: var(--space-sm) 0 0; padding: 0; list-style: none; min-height: 36px; }
+.grades__g { width: 36px; height: 36px; border: 0; border-radius: var(--radius-pill); font-family: var(--font-outlier); font-weight: 600; cursor: pointer; color: var(--color-ink); background: var(--color-mint); }
+.grades__g[data-g="3"], .grades__g[data-g="4"] { background: var(--color-accent); }
+.grades__g[data-g="5"], .grades__g[data-g="6"] { background: var(--color-accent-3); }
+.grades__g:hover { text-decoration: line-through 2px; }
+.grades__avg { margin-top: var(--space-sm); font-weight: 600; }
+
+/* ---------- my local time on the sticky note ---------- */
+.close__time { font-size: var(--text-sm); font-weight: 500; max-width: 36ch; }
+
 /* ---------- fork credits ---------- */
 .fork-note { margin-top: var(--space-lg); max-width: 46ch; font-size: var(--text-sm); color: var(--color-ink-2); }
 .fork-note::before { content: "♥"; margin-right: 0.35em; color: var(--color-accent-3); }
@@ -425,6 +490,7 @@ mark { background: color-mix(in oklab, var(--color-accent) 75%, transparent); co
   .sleeve { margin-inline: -12px; }
   .chain__node:not(:last-child)::after { left: 50%; top: 100%; width: 4px; height: var(--space-lg); translate: -50% 0; background: repeating-linear-gradient(180deg, var(--color-ink) 0 8px, transparent 8px 14px); animation-name: flow-down; }
   .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tt__main { grid-template-columns: minmax(0, 1fr); }
   .fact--wide { grid-column: 1 / -1; }
   .jcard { width: 280px; min-height: 320px; }
   .jcard--shot { width: 86vw; max-width: 520px; }
@@ -441,7 +507,9 @@ mark { background: color-mix(in oklab, var(--color-accent) 75%, transparent); co
   .ofy__head { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
   .deck { padding: var(--space-sm); }
   .lyrics { padding: var(--space-md) var(--space-lg) var(--space-lg); min-height: 0; }
-  .toy { height: 60px; padding: 0 var(--space-lg); }
+  .toy { height: 56px; padding: 0 var(--space-md); font-size: 1.125rem; } /* small enough to line up A to Z in two or three rows */
+  .tt { padding: var(--space-md); border-radius: 24px; }
+  .tt__grid { grid-template-columns: 1rem repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(52px, auto); gap: 3px; }
   .tag3d { font-size: var(--text-sm); }
   .facts, .facts--inline { grid-template-columns: minmax(0, 1fr); }
   .df-demo { padding: var(--space-md); }
@@ -456,6 +524,7 @@ mark { background: color-mix(in oklab, var(--color-accent) 75%, transparent); co
 }
 
 /* ---------- small interactive bits ---------- */
+.phone3d__body, .footer__mark, .hero h1 { touch-action: manipulation; } /* fast repeat taps must not zoom */
 .stack__abc { margin-top: var(--space-xs); text-align: right; font-family: var(--font-outlier); font-size: 0.6875rem; letter-spacing: 0.3em; color: var(--color-muted); opacity: 0.55; }
 .toybox.is-egg .toy { visibility: hidden; }
 .egg { position: absolute; inset: 0; z-index: var(--z-raised); background: #DED7CD; border-radius: inherit; overflow: hidden; }

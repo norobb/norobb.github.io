@@ -1,1 +1,2 @@
 include: [".well-known"]
+exclude: ["DONE.md", "check_devlog.py"]

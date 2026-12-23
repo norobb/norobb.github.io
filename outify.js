@@ -1,17 +1,17 @@
 /* Outify turntable: features are tracks, the lyrics explain them. main.js runs first and provides $, $$, reduced */
 (() => {
 const TRACKS = [
-  { side: 'A', title: 'Two engines', bpm: 92, root: 57, prog: 'minor', lines: ['librespot, written in Rust, streams the music', 'When Spotify won’t hand it the keys', 'Soloist, Spotify’s own player, takes over', 'Up to lossless, right on your phone'] },
-  { side: 'A', title: 'Offline, finally', bpm: 118, root: 60, prog: 'major', four: true, lines: ['Download playlists, albums and liked songs', 'AAC, or FLAC up to 24 bit', 'It all happens in the background', 'while your own music keeps playing'] },
-  { side: 'A', title: 'Never stops', bpm: 104, root: 62, prog: 'minor', arp: true, lines: ['After one song, an album or a playlist', 'Autoplay finds similar music', 'Smart shuffle spreads out the same artist', 'and saves what you just heard for later'] },
-  { side: 'A', title: 'Jam session', bpm: 124, root: 55, prog: 'major', four: true, arp: true, lines: ['Start a Jam, invite your friends', 'Guests see the host’s queue', 'Radio, queue and synced lyrics', 'like the ones you are reading right now'] },
-  { side: 'B', title: 'Drive', bpm: 110, root: 52, prog: 'minor', four: true, arp: true, lines: ['Android Auto, right on the dashboard', 'Home, recently played and liked songs', 'Playlists, albums, artists and search', 'and your eyes stay on the road'] },
-  { side: 'B', title: 'Hey Google', bpm: 96, root: 53, prog: 'major', lines: ['“Play something on Outify”', 'Gemini and Google Assistant listen', 'A widget on your home screen', 'and shortcuts on the app icon'] },
-  { side: 'B', title: 'Knows your taste', bpm: 100, root: 59, prog: 'minor', arp: true, lines: ['Search ranked by what you play', 'The version you would pick comes first', '“New for you” on the home screen', 'and other people’s profiles too'] },
-  { side: 'B', title: 'Your recap', bpm: 86, root: 60, prog: 'major', lines: ['Minutes, plays and top artists', 'Your top songs and podcasts', 'for the year or the last 30 days', 'Thanks for listening ♪'] },
+  { side: 'A', title: tr('Two engines', 'Zwei Engines'), bpm: 92, root: 57, prog: 'minor', lines: tr(['librespot, written in Rust, streams the music', 'When Spotify won’t hand it the keys', 'Soloist, Spotify’s own player, takes over', 'Up to lossless, right on your phone'], ['librespot, in Rust geschrieben, streamt die Musik', 'Wenn Spotify ihm die Schlüssel nicht gibt', 'übernimmt Soloist, Spotifys eigener Player', 'bis verlustfrei, direkt auf deinem Handy']) },
+  { side: 'A', title: tr('Offline, finally', 'Endlich offline'), bpm: 118, root: 60, prog: 'major', four: true, lines: tr(['Download playlists, albums and liked songs', 'AAC, or FLAC up to 24 bit', 'It all happens in the background', 'while your own music keeps playing'], ['Lade Playlists, Alben und Lieblingssongs', 'AAC, oder FLAC bis 24 Bit', 'Alles läuft im Hintergrund', 'während deine Musik weiterspielt']) },
+  { side: 'A', title: tr('Never stops', 'Hört nie auf'), bpm: 104, root: 62, prog: 'minor', arp: true, lines: tr(['After one song, an album or a playlist', 'Autoplay finds similar music', 'Smart shuffle spreads out the same artist', 'and saves what you just heard for later'], ['Nach einem Song, Album oder Playlist', 'findet Autoplay ähnliche Musik', 'Smart Shuffle verteilt denselben Artist', 'und hebt eben Gehörtes für später auf']) },
+  { side: 'A', title: tr('Jam session', 'Jam-Session'), bpm: 124, root: 55, prog: 'major', four: true, arp: true, lines: tr(['Start a Jam, invite your friends', 'Guests see the host’s queue', 'Radio, queue and synced lyrics', 'like the ones you are reading right now'], ['Starte einen Jam, lad deine Freunde ein', 'Gäste sehen die Warteschlange des Hosts', 'Radio, Warteschlange und synchrone Texte', 'wie die, die du gerade liest']) },
+  { side: 'B', title: tr('Drive', 'Unterwegs'), bpm: 110, root: 52, prog: 'minor', four: true, arp: true, lines: tr(['Android Auto, right on the dashboard', 'Home, recently played and liked songs', 'Playlists, albums, artists and search', 'and your eyes stay on the road'], ['Android Auto, direkt auf dem Armaturenbrett', 'Start, zuletzt gehört und Lieblingssongs', 'Playlists, Alben, Artists und Suche', 'und deine Augen bleiben auf der Straße']) },
+  { side: 'B', title: 'Hey Google', bpm: 96, root: 53, prog: 'major', lines: tr(['“Play something on Outify”', 'Gemini and Google Assistant listen', 'A widget on your home screen', 'and shortcuts on the app icon'], ['„Play something on Outify“', 'Gemini und Google Assistant hören zu', 'Ein Widget auf deinem Startbildschirm', 'und Shortcuts auf dem App-Icon']) },
+  { side: 'B', title: tr('Knows your taste', 'Kennt deinen Geschmack'), bpm: 100, root: 59, prog: 'minor', arp: true, lines: tr(['Search ranked by what you play', 'The version you would pick comes first', '“New for you” on the home screen', 'and other people’s profiles too'], ['Die Suche sortiert nach dem, was du hörst', 'Deine Lieblingsversion kommt zuerst', '„Neu für dich“ auf dem Startbildschirm', 'und Profile von anderen auch']) },
+  { side: 'B', title: tr('Your recap', 'Dein Rückblick'), bpm: 86, root: 60, prog: 'major', lines: tr(['Minutes, plays and top artists', 'Your top songs and podcasts', 'for the year or the last 30 days', 'Thanks for listening ♪'], ['Minuten, Wiedergaben und Top-Artists', 'Deine Top-Songs und Podcasts', 'fürs Jahr oder die letzten 30 Tage', 'Danke fürs Zuhören ♪']) },
 ];
 // the easter egg: spin the record backwards and this track appears, played in reverse
-const HIDDEN = { side: 'B', n: 'B5', title: 'sdrawkcaB', bpm: 90, root: 57, prog: 'minor', arp: true, rev: true, lines: ['You spun it the wrong way round', 'and found the track nobody lists', 'Every page hides a few more of these', 'Keep poking around ♪'] };
+const HIDDEN = { side: 'B', n: 'B5', title: tr('sdrawkcaB', 'sträwkcüR'), bpm: 90, root: 57, prog: 'minor', arp: true, rev: true, lines: tr(['You spun it the wrong way round', 'and found the track nobody lists', 'Every page hides a few more of these', 'Keep poking around ♪'], ['Du hast sie falsch herum gedreht', 'und den Track gefunden, der nirgends steht', 'Die Seite versteckt noch mehr davon', 'Stöber weiter ♪']) };
 const no = (t, i) => t.n || `${t.side}${(i % 4) + 1}`;
 const PROGS = { // chords as semitones from the root, lowest note first
   minor: [[0, 3, 7], [-4, 0, 3], [3, 7, 10], [-2, 2, 5]],
@@ -144,9 +144,10 @@ function ui() {
   const t = TRACKS[st.i];
   trackBtns.forEach((b, k) => { b.setAttribute('aria-pressed', String(k === st.i && st.on)); b.classList.toggle('is-cued', k === st.i); });
   sec.classList.toggle('is-playing', st.on);
-  side.textContent = `Side ${t ? t.side : 'A'}`;
-  now.textContent = st.on ? `Now playing ${no(t, st.i)}, ${t.title}` : t ? `Needle up on ${t.title}.` : 'Needle up. Pick a track.';
-  playBtn.textContent = st.on ? 'Lift the needle' : 'Drop the needle';
+  side.textContent = `${tr('Side', 'Seite')} ${t ? t.side : 'A'}`;
+  now.textContent = st.on ? `${tr('Now playing', 'Es läuft')} ${no(t, st.i)}, ${t.title}`
+    : t ? tr(`Needle up on ${t.title}.`, `Nadel oben bei ${t.title}.`) : tr('Needle up. Pick a track.', 'Nadel oben. Such dir einen Track aus.');
+  playBtn.textContent = st.on ? tr('Lift the needle', 'Nadel abheben') : tr('Drop the needle', 'Nadel auflegen');
 }
 function showLyrics() {
   const t = TRACKS[st.i], step = dur(t) / t.lines.length;
@@ -166,7 +167,7 @@ speedBtn.addEventListener('click', () => {
 soundBtn.addEventListener('click', () => {
   st.sound = !st.sound;
   soundBtn.setAttribute('aria-pressed', String(st.sound));
-  soundBtn.textContent = st.sound ? 'Sound on' : 'Sound off';
+  soundBtn.textContent = st.sound ? tr('Sound on', 'Ton an') : tr('Sound off', 'Ton aus');
 });
 
 /* ---------- scratching: the record follows your finger, its speed is the playback rate ---------- */

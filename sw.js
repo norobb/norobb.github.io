@@ -22,6 +22,7 @@ const CDN = [
 ];
 const CDN_HOSTS = ['cdn.jsdelivr.net', 'cdn.fontshare.com'];
 
+// shortcut: waits for the cache write before answering; use event.waitUntil if large files get added
 async function save(request, response) {
   if (response.status === 200) {
     const copy = response.clone();

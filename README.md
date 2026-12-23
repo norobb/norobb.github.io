@@ -11,5 +11,14 @@ Plain HTML, CSS and JavaScript, no build step. GitHub Pages serves the `main` br
 - `toys.js`: small interactive bits, the Untis Neo timetable and grade calculator, and most easter eggs (each one also works by touch) (runs after `main.js`; the egg counter, `egg(id)`, lives in `main.js`)
 - `outify.js`: the Outify turntable, Web Audio beats, synced lyrics, signal chain (runs after `main.js`)
 - `images/`: app screenshots
+- `devlog/`: one HTML page per entry, the list (`index.html`) and the RSS feed (`feed.xml`)
+- `check_devlog.py`: checks that devlog pages, list and feed agree
 
 Preview locally: `python3 -m http.server` and open http://localhost:8000
+
+## New devlog entry
+
+1. Copy an entry to `devlog/YYYY-MM-DD-slug.html` and change `<title>`, the meta description (the excerpt), the canonical URL, the date, the heading and the text.
+2. Add a card at the top of the list in `devlog/index.html` with the same date, title and excerpt.
+3. Add an `<item>` at the top of `devlog/feed.xml` and set `lastBuildDate` to its `pubDate`.
+4. Run `python3 check_devlog.py`.

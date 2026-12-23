@@ -297,6 +297,12 @@ mark { background: color-mix(in oklab, var(--color-accent) 75%, transparent); co
 .ofy .fork-note::before { color: var(--color-ink); }
 .fork-note .text-link { white-space: normal; }
 
+/* ---------- release and stars per project ---------- */
+.repo-meta { margin-top: var(--space-md); font-size: var(--text-sm); font-weight: 600; color: var(--color-ink-2); }
+.repo-meta:empty { display: none; }
+.repo-meta [data-gh="stars"]:not(:empty)::before { content: "★ "; content: "★ " / ""; }
+.repo-meta span + [data-gh="stars"]:not(:empty)::before { content: "· ★ "; content: "· ★ " / ""; }
+
 /* ---------- Outify: a turntable on a green band ---------- */
 .ofy { padding-block: var(--section-gap-s); background: var(--grain), var(--color-mint); }
 .ofy__head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-xl); }

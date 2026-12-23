@@ -217,6 +217,10 @@ mark { background: color-mix(in oklab, var(--color-accent) 75%, transparent); co
   .untis__track { height: 300vh; }
   .untis__pin { position: sticky; top: var(--space-3xs); height: calc(100svh - var(--space-3xs)); }
 }
+/* short windows: tighten the pinned text so the release line stays on screen */
+@media (min-width: 60rem) and (max-height: 44rem) {
+  .untis__text :is(.fork-note, .actions, .repo-meta) { margin-top: var(--space-sm); }
+}
 .untis__more { margin-top: var(--space-2xl); }
 .facts--inline { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0; }
 .feature-chips { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin: var(--space-xl) 0 0; padding: 0; list-style: none; }

@@ -543,3 +543,6 @@ function egg(id) {
   chipTimer = setTimeout(() => openChip(false), 8000);
 }
 paintEggs();
+
+/* ---------- offline ---------- */
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

@@ -304,38 +304,45 @@ const demoIO = new IntersectionObserver(([e]) => { if (e.isIntersecting) { demoI
 demoIO.observe(els.demo);
 
 /* ---------- live numbers from GitHub (the baked-in values stay if this fails) ---------- */
-async function gh(repo, el) {
-  try {
-    const [info, commits] = await Promise.all([
-      fetch(`https://api.github.com/repos/norobb/${repo}`).then((r) => (r.ok ? r.json() : null)),
-      fetch(`https://api.github.com/repos/norobb/${repo}/commits?per_page=1`),
-    ]);
-    const last = commits.ok && commits.headers.get('link')?.match(/page=(\d+)>; rel="last"/);
-    const c = $('[data-gh="commits"]', el);
-    if (last && c) c.textContent = last[1];
-    const put = (k, v) => $$(`[data-gh="${k}"]`, el).forEach((n) => { n.textContent = v; });
-    if ($('[data-gh^="release"]', el)) fetch(`https://api.github.com/repos/norobb/${repo}/releases?per_page=100`).then((r) => (r.ok ? r.json() : null))
-      .then((all) => {
-        const list = all?.filter((r) => !r.draft && !r.prerelease); // newest first
-        if (!list?.length) return;
-        const day = (r) => Date.parse(r.created_at.slice(0, 10));
-        put('releases', list.length);
-        put('release', list[0].tag_name.replace(/^v|-norobb$/g, ''));
-        put('release-days', Math.round((day(list[0]) - day(list.at(-1))) / 864e5) + 1);
-      }).catch(() => {});
-    if ($('[data-gh="mine"]', el)) fetch(`https://api.github.com/repos/norobb/${repo}/commits?author=norobb&per_page=1`)
-      .then((r) => { const n = r.ok && r.headers.get('link')?.match(/page=(\d+)>; rel="last"/); if (n) put('mine', n[1]); }).catch(() => {});
-    const u = $('[data-gh="updated"]', el);
-    if (info && u) {
-      const days = Math.round((Date.now() - new Date(info.pushed_at)) / 864e5);
-      u.textContent = days === 0 ? 'Fresh code, pushed today.'
-        : days === 1 ? 'Last push yesterday, still warm.'
-        : days < 14 ? `Last push ${days} days ago.`
-        : `Last push ${days} days ago. Resting, not abandoned.`;
-    }
-  } catch { /* offline or rate limited */ }
+function gh(repo, els, repos) {
+  const url = `https://api.github.com/repos/norobb/${repo}`;
+  const find = (k) => els.flatMap((el) => $$(`[data-gh="${k}"]`, el));
+  const put = (k, v) => find(k).forEach((n) => { n.textContent = v; });
+  // each request fails on its own, so one error leaves the other numbers live
+  const count = (k, query) => {
+    if (find(k).length) fetch(`${url}/commits?${query}per_page=1`).then((r) => {
+      const n = r.ok && r.headers.get('link')?.match(/page=(\d+)>; rel="last"/);
+      if (n) put(k, n[1]);
+    }).catch(() => {});
+  };
+  count('commits', '');
+  count('mine', 'author=norobb&');
+  if (find('release').length) fetch(`${url}/releases?per_page=100`).then((r) => (r.ok ? r.json() : null))
+    .then((all) => {
+      const list = all?.filter((r) => !r.draft && !r.prerelease); // newest first
+      if (!list?.length) return;
+      const day = (r) => Date.parse(r.created_at.slice(0, 10));
+      put('releases', list.length);
+      put('release', list[0].tag_name.replace(/^v|-norobb$/g, ''));
+      put('release-days', Math.round((day(list[0]) - day(list.at(-1))) / 864e5) + 1);
+    }).catch(() => {});
+  repos.then((all) => {
+    const info = all?.find((r) => r.name === repo);
+    if (!info) return;
+    const n = info.stargazers_count;
+    put('stars', n ? `${n} star${n === 1 ? '' : 's'}` : '');
+    const days = Math.round((Date.now() - new Date(info.pushed_at)) / 864e5);
+    put('updated', days === 0 ? 'Fresh code, pushed today.'
+      : days === 1 ? 'Last push yesterday, still warm.'
+      : days < 14 ? `Last push ${days} days ago.`
+      : `Last push ${days} days ago. Resting, not abandoned.`);
+  }).catch(() => {});
 }
-$$('[data-repo]').forEach((el) => gh(el.dataset.repo, el));
+// one list request covers stars and last push for every repo
+const ghRepos = fetch('https://api.github.com/users/norobb/repos?per_page=100').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const ghCards = {};
+$$('[data-repo]').forEach((el) => (ghCards[el.dataset.repo] ||= []).push(el));
+Object.entries(ghCards).forEach(([repo, els]) => gh(repo, els, ghRepos));
 
 /* ---------- toybox ---------- */
 const STACK = {

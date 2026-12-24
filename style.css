@@ -2,8 +2,6 @@
  * hero: Stage, a live 3D cluster beside the head · sections: Dayflow replay, facts, horizontal journey, Untis pinned phone, toybox · nav: masthead · footer: mast · imagery: the product · signature: glossy 3D shapes you drag and flick, turning as you scroll
  * axes: light/rounded-sans/chromatic-yellow · posture: full-palette · contrast: pass · fold: pass · motion: user asked for heavy scroll and 3D motion · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V5 · weakest: R, motion everywhere by request; every scroll effect is off under reduced motion and the page reads complete without it */
-@import url("./tokens.css");
-@import url("./base.css");
 
 :root {
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");

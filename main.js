@@ -474,16 +474,20 @@ $('#note-form').addEventListener('submit', async (e) => {
   const data = Object.fromEntries(new FormData(form));
   if (data._honey) return; // bots fill the hidden field
   btn.disabled = true; status.textContent = tr('Sending…', 'Wird gesendet …');
+  const slow = setTimeout(() => { status.textContent = tr('Still sending. The mail service is slow right now, this can take a minute or two.', 'Wird noch gesendet. Der Maildienst ist gerade langsam, das kann ein, zwei Minuten dauern.'); }, 4000);
   try {
+    // URLSearchParams + Accept needs no CORS preflight: one slow round trip to FormSubmit instead of two
     const r = await fetch(form.action, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ ...data, _subject: 'New message from norobb.github.io', _template: 'table' }),
+      keepalive: true, // still goes out if the tab is closed while waiting
+      headers: { Accept: 'application/json' },
+      body: new URLSearchParams({ ...data, _subject: 'New message from norobb.github.io', _template: 'table' }),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || String(j.success) !== 'true') throw new Error(j.message);
     form.reset(); status.textContent = tr('Sent. Thanks, I’ll read it soon.', 'Gesendet. Danke, ich lese es bald.');
   } catch { status.textContent = tr('That didn’t go through. Try again, or add norobb on Discord.', 'Das ist nicht angekommen. Versuch es nochmal oder füg norobb auf Discord hinzu.'); }
+  clearTimeout(slow);
   btn.disabled = false;
 });
 

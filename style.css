@@ -601,3 +601,24 @@ mark { background: color-mix(in oklab, var(--color-accent) 75%, transparent); co
 .post { display: grid; gap: var(--space-md); }
 .post time { font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); }
 .post .text-link { white-space: normal; }
+
+/* ---------- now: live commits ---------- */
+.commits { margin-top: var(--space-xl); }
+.commits h2 { font-size: var(--text-2xl); }
+.commits__status { margin-top: var(--space-sm); color: var(--color-muted); }
+.commits__status:empty { display: none; }
+.commits__list { display: grid; gap: var(--space-xs); margin: var(--space-md) 0 0; padding: 0; list-style: none; }
+.commits__list a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3xs) var(--space-md); padding: var(--space-sm) var(--space-md); border-radius: var(--space-md); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule); text-decoration: none; }
+.commits__list a:hover { background: var(--color-paper-2); }
+.commits__repo { font-size: var(--text-sm); font-weight: 600; color: var(--color-accent-2); }
+.commits__list time { font-size: var(--text-sm); color: var(--color-muted); }
+.commits__msg { grid-column: 1 / -1; overflow-wrap: anywhere; }
+
+/* ---------- masthead on phones: name and language on one row, links as an even 4 x 2 grid ---------- */
+@media (max-width: 40rem) {
+  .mast-nav__inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-xs) var(--space-sm); }
+  .mast-nav nav { grid-column: 1 / -1; grid-row: 2; }
+  .nav-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2xs); }
+  .nav-links a { display: grid; place-items: center; min-height: 40px; padding: 0; font-size: clamp(0.72rem, 3.6vw, var(--text-sm)); border-radius: var(--radius-pill); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule); }
+  .nav-links a[aria-current="page"] { background: var(--color-ink); color: var(--color-paper); text-decoration: none; }
+}

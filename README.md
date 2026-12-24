@@ -11,5 +11,6 @@ Plain HTML, CSS and JavaScript, no build step. GitHub Pages serves the `main` br
 - `toys.js`: small interactive bits, the Untis Neo timetable and grade calculator, and most easter eggs (each one also works by touch) (runs after `main.js`; the egg counter, `egg(id)`, lives in `main.js`)
 - `outify.js`: the Outify turntable, Web Audio beats, synced lyrics, signal chain (runs after `main.js`)
 - `images/`: app screenshots
+- `i18n.js`: English/German switch (`?lang=de`, remembered in the browser). New texts need `data-de` / `data-de-<attribute>` in the HTML or `tr('English', 'Deutsch')` in JS; `python3 check_i18n.py` finds HTML texts without German
 
 Preview locally: `python3 -m http.server` and open http://localhost:8000

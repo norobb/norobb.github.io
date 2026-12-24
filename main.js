@@ -181,11 +181,11 @@ function clock() {
   const now = new Date(), zone = { timeZone: 'Europe/Berlin' };
   const t = now.toLocaleTimeString('en-GB', { ...zone, hour: '2-digit', minute: '2-digit' });
   const h = Number(t.slice(0, 2)), weekend = /Sat|Sun/.test(now.toLocaleDateString('en-GB', { ...zone, weekday: 'short' }));
-  const what = h < 7 ? 'so I’m asleep, or should be'
-    : h < 14 && !weekend ? 'so I’m probably at school'
-    : h < 19 ? 'so I’m probably out or tinkering'
-    : h < 23 ? 'so I’m probably coding' : 'so I’m coding when I should be asleep';
-  clockEl.textContent = `It’s ${t} for me right now, ${what}.`;
+  const what = h < 7 ? tr('so I’m asleep, or should be', 'also schlafe ich, oder sollte es')
+    : h < 14 && !weekend ? tr('so I’m probably at school', 'also bin ich wahrscheinlich in der Schule')
+    : h < 19 ? tr('so I’m probably out or tinkering', 'also bin ich wahrscheinlich unterwegs oder bastle')
+    : h < 23 ? tr('so I’m probably coding', 'also programmiere ich wahrscheinlich') : tr('so I’m coding when I should be asleep', 'also programmiere ich, obwohl ich schlafen sollte');
+  clockEl.textContent = tr(`It’s ${t} for me right now, ${what}.`, `Bei mir ist es gerade ${t}, ${what}.`);
 }
 if (clockEl) { clock(); setInterval(clock, 30000); }
 
@@ -221,16 +221,16 @@ $$('[data-tilt], [data-tilt-soft]').forEach((el) => {
 /* ---------- Dayflow replay ---------- */
 const SCENES = [
   {
-    input: { kind: 'msg', text: 'Hey, can you pick me up tomorrow at 17:30 at the train station? And please bring the documents.' },
-    out: [['event', 'Event', 'Pick-up at the train station', 'Tomorrow, 17:30'], ['task', 'Task', 'Bring the documents', 'Before 17:30'], ['remind', 'Reminder', 'Leave for the station', 'Tomorrow, 17:00']],
+    input: { kind: 'msg', text: tr('Hey, can you pick me up tomorrow at 17:30 at the train station? And please bring the documents.', 'Hey, kannst du mich morgen um 17:30 am Bahnhof abholen? Und bring bitte die Unterlagen mit.') },
+    out: [['event', tr('Event', 'Termin'), tr('Pick-up at the train station', 'Am Bahnhof abholen'), tr('Tomorrow, 17:30', 'Morgen, 17:30')], ['task', tr('Task', 'Aufgabe'), tr('Bring the documents', 'Unterlagen mitbringen'), tr('Before 17:30', 'Vor 17:30')], ['remind', tr('Reminder', 'Erinnerung'), tr('Leave for the station', 'Zum Bahnhof losfahren'), tr('Tomorrow, 17:00', 'Morgen, 17:00')]],
   },
   {
-    input: { kind: 'shot', lines: ['Dr. Stein Praxis', 'Checkup confirmed', 'Thursday, 11:30'] },
-    out: [['event', 'Event', 'Dentist checkup', 'Thursday, 11:30, Dr. Stein Praxis'], ['remind', 'Reminder', 'Dentist in one hour', 'Thursday, 10:30']],
+    input: { kind: 'shot', lines: [tr('Dr. Stein Praxis', 'Praxis Dr. Stein'), tr('Checkup confirmed', 'Kontrolle bestätigt'), tr('Thursday, 11:30', 'Donnerstag, 11:30')] },
+    out: [['event', tr('Event', 'Termin'), tr('Dentist checkup', 'Zahnarzt-Kontrolle'), tr('Thursday, 11:30, Dr. Stein Praxis', 'Donnerstag, 11:30, Praxis Dr. Stein')], ['remind', tr('Reminder', 'Erinnerung'), tr('Dentist in one hour', 'Zahnarzt in einer Stunde'), tr('Thursday, 10:30', 'Donnerstag, 10:30')]],
   },
   {
-    input: { kind: 'voice', text: 'Don’t forget, the presentation is due tomorrow and I still have two slides left.' },
-    out: [['task', 'Task', 'Finish the last two slides', 'Today'], ['insight', 'Insight', 'Presentation deadline is tomorrow', 'Two tasks still open']],
+    input: { kind: 'voice', text: tr('Don’t forget, the presentation is due tomorrow and I still have two slides left.', 'Nicht vergessen, die Präsentation ist morgen fällig und mir fehlen noch zwei Folien.') },
+    out: [['task', tr('Task', 'Aufgabe'), tr('Finish the last two slides', 'Die letzten zwei Folien fertig machen'), tr('Today', 'Heute')], ['insight', tr('Insight', 'Hinweis'), tr('Presentation deadline is tomorrow', 'Präsentation ist morgen fällig'), tr('Two tasks still open', 'Noch zwei Aufgaben offen')]],
   },
 ];
 const dIn = $('#df-in'), dOut = $('#df-out'), tabs = $$('[data-scene]'), pauseBtn = $('#df-pause');
@@ -293,7 +293,7 @@ tabs.forEach((t, k) => t.addEventListener('click', () => play(k, reduced)));
 pauseBtn.addEventListener('click', () => {
   paused = !paused;
   pauseBtn.setAttribute('aria-pressed', String(paused));
-  pauseBtn.setAttribute('aria-label', paused ? 'Play the demo' : 'Pause the demo');
+  pauseBtn.setAttribute('aria-label', paused ? tr('Play the demo', 'Demo abspielen') : tr('Pause the demo', 'Demo anhalten'));
   els.demo.classList.toggle('is-paused', paused);
 });
 els.demo.addEventListener('pointerenter', () => { hovering = true; });
@@ -330,12 +330,12 @@ function gh(repo, els, repos) {
     const info = all?.find((r) => r.name === repo);
     if (!info) return;
     const n = info.stargazers_count;
-    put('stars', n ? `${n} star${n === 1 ? '' : 's'}` : '');
+    put('stars', n ? tr(`${n} star${n === 1 ? '' : 's'}`, `${n} Stern${n === 1 ? '' : 'e'}`) : '');
     const days = Math.round((Date.now() - new Date(info.pushed_at)) / 864e5);
-    put('updated', days === 0 ? 'Fresh code, pushed today.'
-      : days === 1 ? 'Last push yesterday, still warm.'
-      : days < 14 ? `Last push ${days} days ago.`
-      : `Last push ${days} days ago. Resting, not abandoned.`);
+    put('updated', days === 0 ? tr('Fresh code, pushed today.', 'Frischer Code, heute gepusht.')
+      : days === 1 ? tr('Last push yesterday, still warm.', 'Letzter Push gestern, noch warm.')
+      : days < 14 ? tr(`Last push ${days} days ago.`, `Letzter Push vor ${days} Tagen.`)
+      : tr(`Last push ${days} days ago. Resting, not abandoned.`, `Letzter Push vor ${days} Tagen. Macht Pause, ist nicht aufgegeben.`));
   }).catch(() => {});
 }
 // one list request covers stars and last push for every repo
@@ -346,12 +346,12 @@ Object.entries(ghCards).forEach(([repo, els]) => gh(repo, els, ghRepos));
 
 /* ---------- toybox ---------- */
 const STACK = {
-  kotlin: ['Kotlin', ' runs the Dayflow Android app and my native Untis app.'],
-  dart: ['Flutter', ' and Dart are what Untis Neo is made of.'],
-  ts: ['TypeScript', ' with React powers the Dayflow web demo.'],
-  js: ['JavaScript', ' is my Navigium helper, a userscript for the vocab trainer.'],
-  c: ['C and C++', ' go on microcontrollers, like my ESP32 security key.'],
-  swift: ['Swift', ' made Googly Eyes for iPhone and Mac, which now runs on Android and Linux too.'],
+  kotlin: ['Kotlin', tr(' runs the Dayflow Android app and my native Untis app.', ' läuft in der Dayflow-Android-App und in meiner nativen Untis-App.')],
+  dart: ['Flutter', tr(' and Dart are what Untis Neo is made of.', ' und Dart sind das, woraus Untis Neo besteht.')],
+  ts: ['TypeScript', tr(' with React powers the Dayflow web demo.', ' mit React treibt die Dayflow-Web-Demo an.')],
+  js: ['JavaScript', tr(' is my Navigium helper, a userscript for the vocab trainer.', ' ist mein Navigium-Helfer, ein Userscript für den Vokabeltrainer.')],
+  c: [tr('C and C++', 'C und C++'), tr(' go on microcontrollers, like my ESP32 security key.', ' laufen auf Mikrocontrollern, wie meinem ESP32-Sicherheitsschlüssel.')],
+  swift: ['Swift', tr(' made Googly Eyes for iPhone and Mac, which now runs on Android and Linux too.', ': damit habe ich Googly Eyes für iPhone und Mac gebaut, läuft jetzt auch auf Android und Linux.')],
 };
 const out = $('#stack-out');
 const toybox = $('#toybox');
@@ -463,8 +463,8 @@ if (!reduced) {
 /* ---------- copy username ---------- */
 $('#copy-name').addEventListener('click', async () => {
   const status = $('#copy-status');
-  try { await navigator.clipboard.writeText('norobb'); status.textContent = 'Copied. Add norobb as a friend on Discord.'; }
-  catch { status.textContent = 'Copy didn’t work here. My Discord is norobb.'; }
+  try { await navigator.clipboard.writeText('norobb'); status.textContent = tr('Copied. Add norobb as a friend on Discord.', 'Kopiert. Füg norobb auf Discord als Freund hinzu.'); }
+  catch { status.textContent = tr('Copy didn’t work here. My Discord is norobb.', 'Kopieren hat hier nicht geklappt. Mein Discord ist norobb.'); }
 });
 
 /* ---------- message form (FormSubmit, mails it to me) ---------- */
@@ -473,7 +473,7 @@ $('#note-form').addEventListener('submit', async (e) => {
   const form = e.currentTarget, status = $('#note-status'), btn = $('button', form);
   const data = Object.fromEntries(new FormData(form));
   if (data._honey) return; // bots fill the hidden field
-  btn.disabled = true; status.textContent = 'Sending…';
+  btn.disabled = true; status.textContent = tr('Sending…', 'Wird gesendet …');
   try {
     const r = await fetch(form.action, {
       method: 'POST',
@@ -482,8 +482,8 @@ $('#note-form').addEventListener('submit', async (e) => {
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || String(j.success) !== 'true') throw new Error(j.message);
-    form.reset(); status.textContent = 'Sent. Thanks, I’ll read it soon.';
-  } catch { status.textContent = 'That didn’t go through. Try again, or add norobb on Discord.'; }
+    form.reset(); status.textContent = tr('Sent. Thanks, I’ll read it soon.', 'Gesendet. Danke, ich lese es bald.');
+  } catch { status.textContent = tr('That didn’t go through. Try again, or add norobb on Discord.', 'Das ist nicht angekommen. Versuch es nochmal oder füg norobb auf Discord hinzu.'); }
   btn.disabled = false;
 });
 
@@ -499,13 +499,13 @@ $$('[data-tear]').forEach((el, i) => tear(el, 7919 * (i + 3)));
 
 /* ---------- easter egg hunt: toys.js and outify.js call egg(id); found ones stay in localStorage ---------- */
 const EGGS = [ // in the order the tips point to them, easiest first; touch: the tip for phones, where it differs
-  { id: 'flappy', name: 'Flappy', c: 'var(--color-accent)', tip: 'The phone in Untis Neo has more on it than timetables. Knock a few times.' },
-  { id: 'freeweek', name: 'the free week', c: 'var(--color-sugar)', tip: 'Untis Neo lets you hide a subject in the made-up week. What if you hide all of them?' },
-  { id: 'backwards', name: 'the hidden track', c: 'var(--color-accent-3)', tip: 'Some records hide a message when they spin the wrong way round.' },
-  { id: 'kody', name: 'Kody Runner', c: 'var(--color-mint)', tip: 'The toy box is a mess. A librarian would tidy it up.' },
-  { id: 'dash', name: 'Dash', c: 'var(--color-accent-2)', tip: 'The big name at the very bottom is ticklish.' },
-  { id: 'noah', name: 'the wave', c: 'var(--color-sand)', tip: 'Say my name. Typing counts, the hero is listening.', touch: 'Say my name. Tap it out, letter by letter, in the big hello at the top.' },
-  { id: 'konami', name: 'the party', c: 'var(--color-ink)', tip: 'Gamers from 1986 know a code with a lot of arrows in it.', touch: 'Gamers from 1986 know a code with a lot of arrows in it. Swipe the arrows, then tap twice for B and A.' },
+  { id: 'flappy', name: 'Flappy', c: 'var(--color-accent)', tip: tr('The phone in Untis Neo has more on it than timetables. Knock a few times.', 'Auf dem Handy bei Untis Neo ist mehr als nur Stundenpläne. Klopf ein paarmal an.') },
+  { id: 'freeweek', name: tr('the free week', 'die freie Woche'), c: 'var(--color-sugar)', tip: tr('Untis Neo lets you hide a subject in the made-up week. What if you hide all of them?', 'Untis Neo lässt dich in der erfundenen Woche Fächer ausblenden. Und wenn du alle ausblendest?') },
+  { id: 'backwards', name: tr('the hidden track', 'den versteckten Track'), c: 'var(--color-accent-3)', tip: tr('Some records hide a message when they spin the wrong way round.', 'Manche Platten verstecken eine Botschaft, wenn sie falsch herum laufen.') },
+  { id: 'kody', name: 'Kody Runner', c: 'var(--color-mint)', tip: tr('The toy box is a mess. A librarian would tidy it up.', 'Die Spielzeugkiste ist ein Chaos. Eine Bibliothekarin würde aufräumen.') },
+  { id: 'dash', name: 'Dash', c: 'var(--color-accent-2)', tip: tr('The big name at the very bottom is ticklish.', 'Der große Name ganz unten ist kitzlig.') },
+  { id: 'noah', name: tr('the wave', 'die Welle'), c: 'var(--color-sand)', tip: tr('Say my name. Typing counts, the hero is listening.', 'Sag meinen Namen. Tippen zählt, die große Begrüßung hört zu.'), touch: tr('Say my name. Tap it out, letter by letter, in the big hello at the top.', 'Sag meinen Namen. Tipp ihn Buchstabe für Buchstabe in der großen Begrüßung oben an.') },
+  { id: 'konami', name: tr('the party', 'die Party'), c: 'var(--color-ink)', tip: tr('Gamers from 1986 know a code with a lot of arrows in it.', 'Gamer von 1986 kennen einen Code mit vielen Pfeilen.'), touch: tr('Gamers from 1986 know a code with a lot of arrows in it. Swipe the arrows, then tap twice for B and A.', 'Gamer von 1986 kennen einen Code mit vielen Pfeilen. Wisch die Pfeile, dann tipp zweimal für B und A.') },
 ];
 const found = (() => { try { return new Set(JSON.parse(localStorage.getItem('norobb-eggs')) || []); } catch { return new Set(); } })();
 const EGG_SVG = '<svg viewBox="0 0 20 26" aria-hidden="true"><path d="M10 1C4.6 1 1 9.2 1 15.6 1 21.1 5 25 10 25s9-3.9 9-9.4C19 9.2 15.4 1 10 1Z"/><circle cx="6.5" cy="13" r="1.4"/><circle cx="12.5" cy="9" r="1.1"/><circle cx="13" cy="18" r="1.6"/></svg>';
@@ -517,7 +517,7 @@ const hunt = $('#hunt');
 hunt.querySelector('.hunt__eggs').innerHTML = eggRow();
 const chip = document.createElement('aside');
 chip.className = 'eggchip';
-chip.setAttribute('aria-label', 'Easter eggs found');
+chip.setAttribute('aria-label', tr('Easter eggs found', 'Gefundene Ostereier'));
 chip.innerHTML = `<button type="button" class="eggchip__btn" aria-expanded="false"><span class="eggchip__eggs">${eggRow()}</span><span class="eggchip__n"></span></button>`
   + '<div class="eggchip__card" role="status"><p class="eggchip__title"></p><p class="eggchip__tip"></p></div>';
 document.body.append(chip);
@@ -531,10 +531,12 @@ function paintEggs(fresh) {
   $$('.egg-dot').forEach((d) => d.classList.toggle('is-found', found.has(d.dataset.egg)));
   $('#hunt-n').textContent = n;
   $('#hunt-total').textContent = EGGS.length;
-  $('#hunt-tip').textContent = all ? 'You found every one. You know this site better than I do.' : `${n ? 'Next tip' : 'Start here'}: ${tip}`;
+  $('#hunt-tip').textContent = all ? tr('You found every one. You know this site better than I do.', 'Du hast alle gefunden. Du kennst die Seite besser als ich.') : `${n ? tr('Next tip', 'Nächster Tipp') : tr('Start here', 'Fang hier an')}: ${tip}`;
   $('.eggchip__n', chip).textContent = `${n}/${EGGS.length}`;
-  $('.eggchip__title', chip).textContent = fresh ? `You found ${EGGS.find((e) => e.id === fresh).name}. ${n} of ${EGGS.length}.` : `${n} of ${EGGS.length} found`;
-  $('.eggchip__tip', chip).textContent = all ? 'That was all of them. Thanks for poking around.' : `Tip: ${tip}`;
+  $('.eggchip__title', chip).textContent = fresh
+    ? tr(`You found ${EGGS.find((e) => e.id === fresh).name}. ${n} of ${EGGS.length}.`, `Du hast ${EGGS.find((e) => e.id === fresh).name} gefunden. ${n} von ${EGGS.length}.`)
+    : tr(`${n} of ${EGGS.length} found`, `${n} von ${EGGS.length} gefunden`);
+  $('.eggchip__tip', chip).textContent = all ? tr('That was all of them. Thanks for poking around.', 'Das waren alle. Danke fürs Stöbern.') : `${tr('Tip', 'Tipp')}: ${tip}`;
   chip.hidden = !n;
   if (fresh && !reduced) $$(`.egg-dot[data-egg="${fresh}"] svg`).forEach((s) => s.animate(
     [{ transform: 'scale(1)' }, { transform: 'scale(1.6) rotate(-14deg)', offset: 0.35 }, { transform: 'scale(1)' }],

@@ -1,2 +1,2 @@
 include: [".well-known"]
-exclude: ["DONE.md"]
+exclude: ["check_i18n.py"]

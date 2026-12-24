@@ -13,9 +13,9 @@ function arcade(host, game, { label, cls = '', credit, onClose } = {}) {
   wrap.setAttribute('aria-label', label);
   const cv = document.createElement('canvas');
   cv.tabIndex = 0;
-  cv.setAttribute('aria-label', `${label}. Space, arrow up or tap to jump. Escape closes it.`);
+  cv.setAttribute('aria-label', tr(`${label}. Space, arrow up or tap to jump. Escape closes it.`, `${label}. Leertaste, Pfeil hoch oder Tippen zum Springen. Escape schließt.`));
   const x = document.createElement('button');
-  x.type = 'button'; x.className = 'egg__x'; x.setAttribute('aria-label', 'Close'); x.textContent = '×';
+  x.type = 'button'; x.className = 'egg__x'; x.setAttribute('aria-label', tr('Close', 'Schließen')); x.textContent = '×';
   wrap.append(cv, x);
   if (credit) { const p = document.createElement('p'); p.className = 'egg__credit'; p.innerHTML = credit; wrap.append(p); }
   host.append(wrap);
@@ -142,8 +142,8 @@ function flappy() {
       ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1f2330'; ctx.lineWidth = 4; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       ctx.font = `700 ${W * 0.13}px Chillax, system-ui, sans-serif`;
       ctx.strokeText(g.score, W / 2, H * 0.07); ctx.fillText(g.score, W / 2, H * 0.07);
-      if (g.state === 'ready') pill(ctx, 'Tap to flap', W / 2, H * 0.62, W * 0.055, '#1f2330', '#fff');
-      if (g.state === 'over') pill(ctx, best ? `Best ${best} · tap again` : 'Tap again', W / 2, H * 0.62, W * 0.055, '#1f2330', '#fff');
+      if (g.state === 'ready') pill(ctx, tr('Tap to flap', 'Tipp zum Flattern'), W / 2, H * 0.62, W * 0.055, '#1f2330', '#fff');
+      if (g.state === 'over') pill(ctx, best ? tr(`Best ${best} · tap again`, `Rekord ${best} · nochmal tippen`) : tr('Tap again', 'Nochmal tippen'), W / 2, H * 0.62, W * 0.055, '#1f2330', '#fff');
     },
   };
   const run = states(g, 0.6);
@@ -253,12 +253,12 @@ function dash() {
       ctx.fillStyle = '#7cf07c'; ctx.fillRect(W * 0.3, 20, W * 0.4 * g.pct() / 100, 8);
       ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.font = '600 14px "Geist Mono", ui-monospace, monospace';
-      ctx.fillText(`${g.pct()}%${best ? `  best ${best}%` : ''}`, W * 0.7 + 12, 24);
+      ctx.fillText(`${g.pct()}%${best ? `  ${tr('best', 'Rekord')} ${best}%` : ''}`, W * 0.7 + 12, 24);
       ctx.font = `700 ${s * 0.9}px Chillax, system-ui, sans-serif`; ctx.textAlign = 'center';
       ctx.globalAlpha = Math.max(0, 1 - g.dist / (s * 14));
-      ctx.fillText(`Attempt ${attempt}`, W * 0.5 - g.dist * 0.5, groundY - s * 5);
+      ctx.fillText(`${tr('Attempt', 'Versuch')} ${attempt}`, W * 0.5 - g.dist * 0.5, groundY - s * 5);
       ctx.globalAlpha = 1;
-      if (g.state === 'ready') pill(ctx, 'Hold space or tap to jump', W / 2, H * 0.84, 16, 'rgba(255,255,255,0.92)', '#111');
+      if (g.state === 'ready') pill(ctx, tr('Hold space or tap to jump', 'Leertaste halten oder tippen zum Springen'), W / 2, H * 0.84, 16, 'rgba(255,255,255,0.92)', '#111');
     },
   };
   const run = states(g, 0);
@@ -276,8 +276,9 @@ toybox?.addEventListener('abc', () => {
   wrap.setAttribute('role', 'dialog');
   wrap.setAttribute('aria-label', 'Kody Runner');
   wrap.innerHTML = '<iframe src="kody-runner/index.html" title="Kody Runner"></iframe>'
-    + '<button type="button" class="egg__x" aria-label="Close">×</button>'
-    + '<p class="egg__credit">Kody Runner is the 404 game by <a href="https://kode.diy/404">Kode Dot (kode.diy)</a>, used with permission. All credit to them. One of my favourite companies, <a href="https://kode.diy/">check out their work</a>!</p>';
+    + `<button type="button" class="egg__x" aria-label="${tr('Close', 'Schließen')}">×</button>`
+    + tr('<p class="egg__credit">Kody Runner is the 404 game by <a href="https://kode.diy/404">Kode Dot (kode.diy)</a>, used with permission. All credit to them. One of my favourite companies, <a href="https://kode.diy/">check out their work</a>!</p>',
+      '<p class="egg__credit">Kody Runner ist das 404-Spiel von <a href="https://kode.diy/404">Kode Dot (kode.diy)</a>, mit Erlaubnis verwendet. Alle Ehre gebührt ihnen. Eine meiner Lieblingsfirmen, <a href="https://kode.diy/">schau dir ihre Arbeit an</a>!</p>');
   const frame = wrap.querySelector('iframe');
   const close = () => { wrap.remove(); toybox.classList.remove('is-egg'); back?.focus?.({ preventScroll: true }); };
   const esc = (e) => { if (e.key === 'Escape') close(); };
@@ -378,16 +379,16 @@ function wave() {
 const tt = $('#tt');
 if (tt) {
   const SUBJ = { // short, name, teacher, room, colour
-    ma: ['Ma', 'Maths', 'Mr Kraus', 'R 204', 'var(--color-accent)'],
-    de: ['De', 'German', 'Ms Vogel', 'R 108', 'var(--color-accent-3)'],
-    en: ['En', 'English', 'Ms Hart', 'R 112', 'var(--color-sugar)'],
-    es: ['Es', 'Spanish', 'Ms Ortega', 'R 115', 'var(--color-sand)'],
-    bio: ['Bio', 'Biology', 'Mr Lenz', 'Lab 2', 'var(--color-mint)'],
-    ph: ['Ph', 'Physics', 'Ms Roth', 'Lab 1', 'var(--color-hill-2)'],
-    info: ['CS', 'Computer science', 'Mr Becker', 'R 010', 'var(--color-paper-3)'],
-    sp: ['PE', 'Sport', 'Mr Brandt', 'Gym', 'var(--color-kraft)'],
+    ma: ['Ma', tr('Maths', 'Mathe'), tr('Mr Kraus', 'Herr Kraus'), 'R 204', 'var(--color-accent)'],
+    de: ['De', tr('German', 'Deutsch'), tr('Ms Vogel', 'Frau Vogel'), 'R 108', 'var(--color-accent-3)'],
+    en: ['En', tr('English', 'Englisch'), tr('Ms Hart', 'Frau Hart'), 'R 112', 'var(--color-sugar)'],
+    es: ['Es', tr('Spanish', 'Spanisch'), tr('Ms Ortega', 'Frau Ortega'), 'R 115', 'var(--color-sand)'],
+    bio: ['Bio', tr('Biology', 'Biologie'), tr('Mr Lenz', 'Herr Lenz'), 'Lab 2', 'var(--color-mint)'],
+    ph: ['Ph', tr('Physics', 'Physik'), tr('Ms Roth', 'Frau Roth'), 'Lab 1', 'var(--color-hill-2)'],
+    info: [tr('CS', 'Inf'), tr('Computer science', 'Informatik'), tr('Mr Becker', 'Herr Becker'), 'R 010', 'var(--color-paper-3)'],
+    sp: [tr('PE', 'Sp'), 'Sport', tr('Mr Brandt', 'Herr Brandt'), tr('Gym', 'Halle'), 'var(--color-kraft)'],
   };
-  const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  const DAYS = tr(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag']);
   const TIMES = ['08:00', '08:45', '08:50', '09:35', '09:55', '10:40', '10:45', '11:30', '11:50', '12:35'];
   const WEEK = [
     ['ma', 'en', 'de', 'bio', 'sp'], ['es', 'ma', 'ph', 'en', 'info'], ['de', 'bio', 'ma', 'es', 'sp'],
@@ -397,16 +398,16 @@ if (tt) {
   const hidden = new Set();
   const grid = $('#tt-grid'), detail = $('#tt-detail'), hiddenEl = $('#tt-hidden'), nextEl = $('#tt-next');
   const today = (new Date().getDay() + 6) % 7; // Monday is 0
-  const until = (d) => { const n = (d - today + 7) % 7; return n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`; };
+  const until = (d) => { const n = (d - today + 7) % 7; return n === 0 ? tr('today', 'heute') : n === 1 ? tr('tomorrow', 'morgen') : tr(`in ${n} days`, `in ${n} Tagen`); };
   let picked = null, partied = false;
 
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
   function render() {
     const kids = [el('span', 'tt__corner')];
-    DAYS.forEach((d, i) => kids.push(el('span', `tt__day${i === today ? ' is-today' : ''}`, d.slice(0, 3))));
+    DAYS.forEach((d, i) => kids.push(el('span', `tt__day${i === today ? ' is-today' : ''}`, d.slice(0, tr(3, 2)))));
     if (hidden.size === Object.keys(SUBJ).length) {
-      const free = el('p', 'tt__free', 'Free week. No lessons left, enjoy it while it lasts.');
+      const free = el('p', 'tt__free', tr('Free week. No lessons left, enjoy it while it lasts.', 'Freie Woche. Kein Unterricht mehr, genieß es, solange es geht.'));
       grid.replaceChildren(...kids, free);
       if (!partied) { partied = true; confetti(reduced ? 30 : 90); egg('freeweek'); }
     } else {
@@ -421,8 +422,8 @@ if (tt) {
           b.style.setProperty('--c', c);
           b.classList.toggle('is-out', !!sp.out);
           b.classList.toggle('is-picked', picked === `${d}-${p}`);
-          b.append(el('b', '', short), el('small', '', sp.out ? 'off' : sp.exam ? 'Exam' : sp.room || room));
-          b.setAttribute('aria-label', `${DAYS[d]}, lesson ${p + 1}, ${name}${sp.out ? ', cancelled' : sp.exam ? ', exam' : ''}`);
+          b.append(el('b', '', short), el('small', '', sp.out ? tr('off', 'frei') : sp.exam ? tr('Exam', 'Test') : sp.room || room));
+          b.setAttribute('aria-label', `${DAYS[d]}, ${tr('lesson', 'Stunde')} ${p + 1}, ${name}${sp.out ? tr(', cancelled', ', fällt aus') : sp.exam ? tr(', exam', ', Klausur') : ''}`);
           b.addEventListener('click', () => show(d, p));
           kids.push(b);
         }
@@ -431,11 +432,11 @@ if (tt) {
     }
     hiddenEl.replaceChildren();
     if (hidden.size) {
-      hiddenEl.append(el('span', 'tt__hidden-label', 'Hidden:'));
+      hiddenEl.append(el('span', 'tt__hidden-label', tr('Hidden:', 'Ausgeblendet:')));
       for (const k of hidden) {
         const b = el('button', 'tab', `${SUBJ[k][1]} ×`);
         b.type = 'button';
-        b.setAttribute('aria-label', `Show ${SUBJ[k][1]} again`);
+        b.setAttribute('aria-label', tr(`Show ${SUBJ[k][1]} again`, `${SUBJ[k][1]} wieder anzeigen`));
         b.addEventListener('click', () => { hidden.delete(k); partied = false; render(); });
         hiddenEl.append(b);
       }
@@ -443,21 +444,25 @@ if (tt) {
     const exams = Object.keys(SPECIAL).filter((k) => SPECIAL[k].exam).map((k) => k.split('-').map(Number))
       .filter(([d, p]) => !hidden.has(WEEK[d][p]))
       .sort((a, b) => ((a[0] - today + 7) % 7) - ((b[0] - today + 7) % 7));
-    nextEl.textContent = exams.length ? `Next exam: ${SUBJ[WEEK[exams[0][0]][exams[0][1]]][1]}, ${until(exams[0][0])}.` : 'No exams left. Suspicious.';
+    nextEl.textContent = exams.length
+      ? `${tr('Next exam', 'Nächste Klausur')}: ${SUBJ[WEEK[exams[0][0]][exams[0][1]]][1]}, ${until(exams[0][0])}.`
+      : tr('No exams left. Suspicious.', 'Keine Klausuren mehr. Verdächtig.');
   }
 
   function show(d, p) {
     picked = `${d}-${p}`;
     const key = WEEK[d][p], [, name, teacher, room] = SUBJ[key], sp = SPECIAL[picked] || {};
-    const note = sp.out ? 'Cancelled. Sleep in or study, your call.' : sp.room ? `Room changed to ${sp.room} today.` : sp.exam ? `Exam, ${until(d)}. Good luck!` : '';
-    const hide = el('button', 'btn', `Hide ${name} for good`);
+    const note = sp.out ? tr('Cancelled. Sleep in or study, your call.', 'Fällt aus. Ausschlafen oder lernen, du entscheidest.')
+      : sp.room ? tr(`Room changed to ${sp.room} today.`, `Heute Raumwechsel nach ${sp.room}.`)
+      : sp.exam ? tr(`Exam, ${until(d)}. Good luck!`, `Klausur, ${until(d)}. Viel Erfolg!`) : '';
+    const hide = el('button', 'btn', tr(`Hide ${name} for good`, `${name} für immer ausblenden`));
     hide.type = 'button';
     hide.addEventListener('click', () => {
       hidden.add(key); picked = null;
-      detail.replaceChildren(el('p', 'tt__hint', `${name} is gone. Bring it back from the list below whenever you like.`));
+      detail.replaceChildren(el('p', 'tt__hint', tr(`${name} is gone. Bring it back from the list below whenever you like.`, `${name} ist weg. Unten in der Liste holst du es jederzeit zurück.`)));
       render();
     });
-    detail.replaceChildren(el('p', 'tt__subj', name), el('p', '', `${DAYS[d]}, ${TIMES[p * 2]} to ${TIMES[p * 2 + 1]}`), el('p', '', `${teacher}, ${sp.room || room}`));
+    detail.replaceChildren(el('p', 'tt__subj', name), el('p', '', `${DAYS[d]}, ${TIMES[p * 2]} ${tr('to', 'bis')} ${TIMES[p * 2 + 1]}`), el('p', '', `${teacher}, ${sp.room || room}`));
     if (note) detail.append(el('p', `tt__note${sp.out ? ' is-out' : ''}`, note));
     detail.append(hide);
     render();
@@ -475,15 +480,15 @@ if (tt) {
     list.replaceChildren(...grades.map((g, i) => {
       const li = el('li'), b = el('button', 'grades__g', g);
       b.type = 'button'; b.dataset.g = g;
-      b.setAttribute('aria-label', `Remove grade ${g}`);
+      b.setAttribute('aria-label', tr(`Remove grade ${g}`, `Note ${g} entfernen`));
       b.addEventListener('click', () => { grades.splice(i, 1); paintGrades(); });
       li.append(b);
       return li;
     }));
-    if (!grades.length) { avgEl.textContent = 'No grades yet. Tap a number to add one.'; return; }
+    if (!grades.length) { avgEl.textContent = tr('No grades yet. Tap a number to add one.', 'Noch keine Noten. Tipp auf eine Zahl.'); return; }
     const avg = grades.reduce((a, b) => a + b, 0) / grades.length;
-    const say = avg <= 1.5 ? 'Top of the class.' : avg <= 2.5 ? 'Solid.' : avg <= 3.5 ? 'Fine, keep going.' : avg <= 4.4 ? 'Time to ask the AI assistant for help.' : 'Maybe just hide the subject?';
-    avgEl.textContent = `Average ${avg.toFixed(2)}. ${say}`;
+    const say = avg <= 1.5 ? tr('Top of the class.', 'Klassenbeste Leistung.') : avg <= 2.5 ? tr('Solid.', 'Solide.') : avg <= 3.5 ? tr('Fine, keep going.', 'Passt, weiter so.') : avg <= 4.4 ? tr('Time to ask the AI assistant for help.', 'Zeit, den KI-Assistenten um Hilfe zu bitten.') : tr('Maybe just hide the subject?', 'Vielleicht das Fach einfach ausblenden?');
+    avgEl.textContent = tr(`Average ${avg.toFixed(2)}. ${say}`, `Schnitt ${avg.toFixed(2).replace('.', ',')}. ${say}`);
   }
   $$('[data-grade]').forEach((b) => b.addEventListener('click', () => { if (grades.length < 16) grades.push(Number(b.dataset.grade)); paintGrades(); }));
 

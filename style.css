@@ -57,6 +57,8 @@ mark { background: color-mix(in oklab, var(--color-accent) 75%, transparent); co
 .wordmark { font-size: var(--text-2xl); font-weight: 600; letter-spacing: var(--tracking-display); text-decoration: none; line-height: 1.1; }
 .nav-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2xs) var(--space-lg); margin: 0; padding: 0; list-style: none; }
 .nav-links a { display: inline-block; padding-block: var(--space-2xs); font-size: var(--text-sm); font-weight: 500; text-decoration: none; color: var(--color-ink-2); white-space: nowrap; }
+.lang { display: none; gap: var(--space-2xs); }
+.js .lang { display: flex; }
 .nav-links a:hover { color: var(--color-accent-2); text-decoration: underline; }
 
 /* ---------- hero ---------- */

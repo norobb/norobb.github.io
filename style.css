@@ -620,17 +620,25 @@ mark { background: color-mix(in oklab, var(--color-accent) 75%, transparent); co
 .jcard--release li::marker { color: var(--color-accent-3); }
 .jcard__note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
 
-/* ---------- masthead on phones: the links run on a tilted ink band like the marquee, swipe sideways ---------- */
+/* ---------- masthead on phones: the links run on a tilted ink band like the marquee: it drifts (i18n.js), swipe sideways, the links are small keys to press ---------- */
+.nav-links__copy { display: none; }
 @media (max-width: 40rem) {
   .mast-nav { border-bottom: 0; }
   .mast-nav__inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm); padding-bottom: 0; }
   .mast-nav nav { grid-column: 1 / -1; grid-row: 2; margin-inline: calc(-1 * var(--gutter) - 4px); rotate: -1deg; background: var(--grain), var(--color-ink); }
-  .nav-links { position: relative; flex-wrap: nowrap; justify-content: flex-start; gap: 0; padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .nav-links { position: relative; flex-wrap: nowrap; justify-content: flex-start; gap: 0; padding: var(--space-xs) var(--gutter) var(--space-sm); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
   .nav-links::-webkit-scrollbar { display: none; }
   .nav-links li { flex: none; display: flex; align-items: center; }
-  .nav-links li + li::before { content: ""; width: 9px; height: 9px; margin-inline: var(--space-sm); border-radius: var(--radius-pill); background: var(--color-accent-3); }
+  .nav-links li:not(:first-child)::before { content: ""; width: 9px; height: 9px; margin-inline: var(--space-sm); border-radius: var(--radius-pill); background: var(--color-accent-3); }
   .nav-links li:nth-child(odd)::before { border-radius: 2px; rotate: 45deg; background: var(--color-mint); }
-  .nav-links a { display: flex; align-items: center; min-height: 52px; font-size: var(--text-lg); font-weight: 600; letter-spacing: -0.01em; color: var(--color-on-ink); }
-  .nav-links a:is(:hover, [aria-current="page"]) { color: var(--color-accent); text-decoration: none; }
-  .nav-links a:focus-visible { outline-color: var(--color-accent); outline-offset: -4px; }
+  .nav-links a {
+    --edge: 4px;
+    display: flex; align-items: center; min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-input);
+    font-size: var(--text-md); font-weight: 600; color: var(--color-ink); background: var(--grain), var(--color-card); box-shadow: 0 var(--edge) 0 0 var(--color-kraft);
+    transition: translate var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap);
+  }
+  .nav-links a:hover { color: var(--color-ink); text-decoration: none; }
+  .nav-links a[aria-current="page"] { color: var(--color-accent-ink); text-decoration: none; background: var(--grain), var(--color-accent); box-shadow: 0 var(--edge) 0 0 var(--color-accent-deep); }
+  .nav-links a:active { --edge: 1px; translate: 0 3px; }
+  .nav-links a:focus-visible { outline-color: var(--color-accent); outline-offset: 2px; }
 }

@@ -19,9 +19,29 @@ const tr = (en, de) => (LANG === 'de' ? de : en);
     }
   }
 
-  // phones: the nav is a swipeable band, start it at the current page
-  const here = document.querySelector('.nav-links [aria-current]');
-  if (here) { const band = here.closest('ul'); band.scrollLeft = here.offsetLeft - (band.clientWidth - here.offsetWidth) / 2; }
+  // phones: the nav is a band that drifts by itself and can be swiped; a second copy of the links closes the loop
+  const band = document.querySelector('.nav-links');
+  if (band) {
+    const first = band.firstElementChild, here = band.querySelector('[aria-current]');
+    const copies = [...band.children].map((li) => li.cloneNode(true));
+    copies.forEach((li) => { li.className = 'nav-links__copy'; li.ariaHidden = 'true'; li.firstElementChild.tabIndex = -1; });
+    band.append(...copies);
+    if (here) band.scrollLeft = here.offsetLeft - (band.clientWidth - here.offsetWidth) / 2;
+    const drifts = matchMedia('(max-width: 40rem) and (prefers-reduced-motion: no-preference)');
+    let x = band.scrollLeft, last = 0, rest = 1500, held = false; // rest: ms until it drifts again
+    band.addEventListener('pointerdown', () => { held = true; });
+    for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => { if (held) { held = false; rest = 2500; } });
+    requestAnimationFrame(function drift(now) {
+      const dt = Math.min(now - last, 50);
+      last = now;
+      requestAnimationFrame(drift);
+      if (!drifts.matches || scrollY > 200) return;
+      if (Math.abs(band.scrollLeft - x) > 2) { x = band.scrollLeft; rest = 2500; } // swiped, or still gliding
+      if (held || band.matches(':has(:focus-visible)') || (rest -= dt) > 0) return;
+      x = (x + dt * 0.022) % (copies[0].offsetLeft - first.offsetLeft); // 22px a second
+      band.scrollLeft = x;
+    });
+  }
 
   // switching reloads the page; a half-written message rides along
   const fields = [...document.querySelectorAll('#note-form :is(#nf-msg, #nf-from)')];

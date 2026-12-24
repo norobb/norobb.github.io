@@ -438,7 +438,12 @@ if (tt) {
         const b = el('button', 'tab', `${SUBJ[k][1]} ×`);
         b.type = 'button';
         b.setAttribute('aria-label', tr(`Show ${SUBJ[k][1]} again`, `${SUBJ[k][1]} wieder anzeigen`));
-        b.addEventListener('click', () => { hidden.delete(k); partied = false; render(); });
+        b.addEventListener('click', () => {
+          const at = [...hidden].indexOf(k);
+          hidden.delete(k); partied = false; render();
+          const left = $$('button', hiddenEl);
+          (left[Math.min(at, left.length - 1)] || $('.tt__lesson', grid)).focus({ preventScroll: true });
+        });
         hiddenEl.append(b);
       }
     }
@@ -462,6 +467,7 @@ if (tt) {
       hidden.add(key); picked = null;
       detail.replaceChildren(el('p', 'tt__hint', tr(`${name} is gone. Bring it back from the list below whenever you like.`, `${name} ist weg. Unten in der Liste holst du es jederzeit zurück.`)));
       render();
+      hiddenEl.lastElementChild.focus(); // the hide button is gone
     });
     detail.replaceChildren(el('p', 'tt__subj', name), el('p', '', `${DAYS[d]}, ${TIMES[p * 2]} ${tr('to', 'bis')} ${TIMES[p * 2 + 1]}`), el('p', '', `${teacher}, ${sp.room || room}`));
     if (note) detail.append(el('p', `tt__note${sp.out ? ' is-out' : ''}`, note));
@@ -482,7 +488,12 @@ if (tt) {
       const li = el('li'), b = el('button', 'grades__g', g);
       b.type = 'button'; b.dataset.g = g;
       b.setAttribute('aria-label', tr(`Remove grade ${g}`, `Note ${g} entfernen`));
-      b.addEventListener('click', () => { grades.splice(i, 1); paintGrades(); });
+      b.addEventListener('click', () => {
+        grades.splice(i, 1);
+        paintGrades();
+        const left = $$('button', list); // the pressed button is gone
+        (left[Math.min(i, left.length - 1)] || $('[data-grade="1"]')).focus();
+      });
       li.append(b);
       return li;
     }));

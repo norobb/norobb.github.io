@@ -15,6 +15,27 @@
       <description>Outify now updates itself, opens Spotify links, handles audio dramas and searches faster.</description>
     </item>
     <item>
+      <title>Outify 2.4.4</title>
+      <link>https://github.com/norobb/Outify/releases/tag/2.4.4-norobb</link>
+      <guid>https://github.com/norobb/Outify/releases/tag/2.4.4-norobb</guid>
+      <pubDate>Wed, 23 Dec 2026 07:43:14 +0000</pubDate>
+      <description>Spotify links open in Outify: songs, albums, artists, playlists, podcasts, profiles, search and spotify.link short links, also when the app is closed. Allow it once under Settings → Misc → "Open Spotify links in Outify". Pages Outify does not know open in the browser. Offline: liked songs and the library show without a connection, and the app reconnects by itself after losing the network. When Android blocks the network for Outify, downloads play right away. Songs that are not downloaded can be added to the queue while a download plays.</description>
+    </item>
+    <item>
+      <title>Outify 2.4.3</title>
+      <link>https://github.com/norobb/Outify/releases/tag/2.4.3-norobb</link>
+      <guid>https://github.com/norobb/Outify/releases/tag/2.4.3-norobb</guid>
+      <pubDate>Mon, 21 Dec 2026 16:53:01 +0000</pubDate>
+      <description>Search: the top result appears as soon as songs, artists and albums are in, without waiting for playlists. The first search after starting the app is faster, and repeating a recent search is instant. Search: tapping the Search tab again clears the field for a new search. Search: "Folge 12" and similar search albums instead of podcasts; when many song hits come from one album, that album is the top result; umlauts match their spelled-out forms.</description>
+    </item>
+    <item>
+      <title>Outify 2.4.2</title>
+      <link>https://github.com/norobb/Outify/releases/tag/2.4.2-norobb</link>
+      <guid>https://github.com/norobb/Outify/releases/tag/2.4.2-norobb</guid>
+      <pubDate>Mon, 21 Dec 2026 15:25:14 +0000</pubDate>
+      <description>Audio dramas (Die drei ??? and similar): recognised automatically, or per artist with the headphones button on the album screen. Where you stopped is saved; the album shows a resume card, chapters, and heard chapters dimmed, and Home lists unfinished ones under "Continue audio dramas" with a one-tap resume. Queue: while Soloist plays, the queue shows queued songs and the rest of the album again (the native library now passes the Connect queue). Queue: previous tracks no longer show the upcoming ones.</description>
+    </item>
+    <item>
       <title>Untis Neo, now to poke at</title>
       <link>https://norobb.github.io/devlog/2026-12-21-untis-playground.html</link>
       <guid>https://norobb.github.io/devlog/2026-12-21-untis-playground.html</guid>
@@ -29,6 +50,20 @@
       <description>Outify got a playable turntable: drop the needle, scratch the record, read the synced lyrics.</description>
     </item>
     <item>
+      <title>Outify 2.4.1</title>
+      <link>https://github.com/norobb/Outify/releases/tag/2.4.1-norobb</link>
+      <guid>https://github.com/norobb/Outify/releases/tag/2.4.1-norobb</guid>
+      <pubDate>Fri, 18 Dec 2026 19:33:43 +0000</pubDate>
+      <description>Jam: a Jam someone else created and you joined stays visible (it was dropped when Spotify marked it inactive); membership is re-read every 30 s so your own Jam no longer disappears. Android Auto and lock screen show the artist (subtitle was missing). Offline playback is no longer stopped after about 8 seconds by a stale Spotify playing state.</description>
+    </item>
+    <item>
+      <title>Outify 2.4.0</title>
+      <link>https://github.com/norobb/Outify/releases/tag/2.4.0-norobb</link>
+      <guid>https://github.com/norobb/Outify/releases/tag/2.4.0-norobb</guid>
+      <pubDate>Fri, 18 Dec 2026 18:50:26 +0000</pubDate>
+      <description>Updates inside the app: at start Outify checks GitHub for a newer release, downloads the APK for your phone, verifies its checksum and opens the system installer. Spotify Blend: create an invite link and join one from a link. Wrapped: your summary (top artists, songs, minutes) in Recap.</description>
+    </item>
+    <item>
       <title>Dayflow 2: the Android app catches up</title>
       <link>https://norobb.github.io/devlog/2026-11-23-dayflow-android-2.html</link>
       <guid>https://norobb.github.io/devlog/2026-11-23-dayflow-android-2.html</guid>
@@ -36,11 +71,81 @@
       <description>Dayflow 2.0 and 2.1 brought calendar sync, a choice of AI providers and a new look to Android.</description>
     </item>
     <item>
+      <title>Dayflow 2.1</title>
+      <link>https://github.com/norobb/dayflow-assistant/releases/tag/v2.1</link>
+      <guid>https://github.com/norobb/dayflow-assistant/releases/tag/v2.1</guid>
+      <pubDate>Sat, 21 Nov 2026 16:52:28 +0000</pubDate>
+      <description>Redaktioneller Look: Serifen-Überschriften, flache Karten mit feiner Randlinie, ruhige Beschriftungen Heute als Tageslinie mit Zeitspalte und weinroter Leiste Schwebende untere Leiste</description>
+    </item>
+    <item>
+      <title>Dayflow 2.0</title>
+      <link>https://github.com/norobb/dayflow-assistant/releases/tag/v2.0</link>
+      <guid>https://github.com/norobb/dayflow-assistant/releases/tag/v2.0</guid>
+      <pubDate>Sat, 21 Nov 2026 16:34:03 +0000</pubDate>
+      <description>Nachrichten, Screenshots (OCR), PDFs und Sprachnotizen auf dem Gerät verstehen (DE/EN/ES) Kalender-Sync in beide Richtungen (Google-Konten über den Gerätekalender) Vorschläge aus eingehenden Nachrichten mit Hinzufügen/Prüfen</description>
+    </item>
+    <item>
       <title>A new look with 3D shapes</title>
       <link>https://norobb.github.io/devlog/2026-11-21-redesign.html</link>
       <guid>https://norobb.github.io/devlog/2026-11-21-redesign.html</guid>
       <pubDate>Sat, 21 Nov 2026 12:00:00 +0100</pubDate>
       <description>The site got a 3D hero, scroll motion and a physics toybox. Dayflow is now the main project.</description>
+    </item>
+    <item>
+      <title>Dayflow 1.3</title>
+      <link>https://github.com/norobb/dayflow-assistant/releases/tag/v1.3</link>
+      <guid>https://github.com/norobb/dayflow-assistant/releases/tag/v1.3</guid>
+      <pubDate>Fri, 13 Nov 2026 20:56:48 +0000</pubDate>
+      <description>Screen Intelligence: accessibility-based screen perception AURA-style control layer: numbered element scan, tap/scroll/back Safety gate: banking/auth apps never driven, no credentials typed</description>
+    </item>
+    <item>
+      <title>Dayflow 1.2.0</title>
+      <link>https://github.com/norobb/dayflow-assistant/releases/tag/v1.2.0</link>
+      <guid>https://github.com/norobb/dayflow-assistant/releases/tag/v1.2.0</guid>
+      <pubDate>Thu, 12 Nov 2026 21:04:55 +0000</pubDate>
+      <description>DayflowOverlayService observes NotificationInsightBus and adds a ComposeView (DayflowMessageOverlay) to WindowManager as TYPE_APPLICATION_OVERLAY, so the overlay appears over other apps. Started from DayflowApplication.onCreate. SYSTEM_ALERT_WINDOW permission declared.</description>
+    </item>
+    <item>
+      <title>Dayflow 1.1.0</title>
+      <link>https://github.com/norobb/dayflow-assistant/releases/tag/v1.1.0</link>
+      <guid>https://github.com/norobb/dayflow-assistant/releases/tag/v1.1.0</guid>
+      <pubDate>Thu, 12 Nov 2026 20:51:17 +0000</pubDate>
+      <description>DayflowNotificationListenerService now parses incoming notifications, runs them through the local analyzer, and publishes insights to NotificationInsightBus (StateFlow, max 20 entries). IntelligenceScreen observes the bus and renders 'Understood Notifications' cards (sender + content) above the existing stream channels. Service filters out Dayflow's own notifications.</description>
+    </item>
+    <item>
+      <title>Untis Neo 5.3.2</title>
+      <link>https://github.com/norobb/Untis_Neo/releases/tag/v5.3.2</link>
+      <guid>https://github.com/norobb/Untis_Neo/releases/tag/v5.3.2</guid>
+      <pubDate>Mon, 01 Jun 2026 15:21:56 +0000</pubDate>
+      <description>A new release, straight from GitHub.</description>
+    </item>
+    <item>
+      <title>Untis Neo 5.3.1</title>
+      <link>https://github.com/norobb/Untis_Neo/releases/tag/v5.3.1</link>
+      <guid>https://github.com/norobb/Untis_Neo/releases/tag/v5.3.1</guid>
+      <pubDate>Mon, 01 Jun 2026 14:40:54 +0000</pubDate>
+      <description>A new release, straight from GitHub.</description>
+    </item>
+    <item>
+      <title>Untis Neo 5.3.0</title>
+      <link>https://github.com/norobb/Untis_Neo/releases/tag/v5.3.0</link>
+      <guid>https://github.com/norobb/Untis_Neo/releases/tag/v5.3.0</guid>
+      <pubDate>Mon, 01 Jun 2026 14:38:01 +0000</pubDate>
+      <description>A new release, straight from GitHub.</description>
+    </item>
+    <item>
+      <title>Untis Neo 5.2.2</title>
+      <link>https://github.com/norobb/Untis_Neo/releases/tag/v5.2.2</link>
+      <guid>https://github.com/norobb/Untis_Neo/releases/tag/v5.2.2</guid>
+      <pubDate>Sun, 31 May 2026 18:14:50 +0000</pubDate>
+      <description>A new release, straight from GitHub.</description>
+    </item>
+    <item>
+      <title>Untis Neo 5.2.1</title>
+      <link>https://github.com/norobb/Untis_Neo/releases/tag/v5.2.1</link>
+      <guid>https://github.com/norobb/Untis_Neo/releases/tag/v5.2.1</guid>
+      <pubDate>Sun, 31 May 2026 17:45:32 +0000</pubDate>
+      <description>A new release, straight from GitHub.</description>
     </item>
   </channel>
 </rss>

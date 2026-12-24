@@ -590,3 +590,14 @@ mark { background: color-mix(in oklab, var(--color-accent) 75%, transparent); co
 .now__also { margin: var(--space-3xl) 0 var(--space-md); font-size: var(--text-2xl); }
 .now__end { margin-top: var(--space-2xl); font-size: var(--text-lead); }
 .nav-links a[aria-current="page"] { color: var(--color-accent-2); text-decoration: underline; }
+/* ---------- devlog ---------- */
+.devlog { max-width: calc(46rem + 2 * var(--gutter)); padding-block: var(--space-2xl); display: grid; gap: var(--space-lg); }
+.devlog h1 { font-size: var(--text-display-s); }
+.devlog__list { display: grid; gap: var(--space-xl); margin: var(--space-md) 0 0; padding: 0; list-style: none; }
+.devlog .jcard { width: auto; min-height: 0; translate: none; box-shadow: var(--shadow-card); transition: rotate var(--dur-short) var(--ease-spring); }
+.devlog .jcard:hover, .devlog .jcard:focus-within { rotate: 0deg; }
+.devlog .jcard h2 { font-size: var(--text-2xl); }
+.devlog .jcard--coral time, .devlog .jcard--coral p { color: var(--color-ink); }
+.post { display: grid; gap: var(--space-md); }
+.post time { font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); }
+.post .text-link { white-space: normal; }

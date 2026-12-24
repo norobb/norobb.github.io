@@ -19,6 +19,11 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
 
+/* ---------- keyboard: skip link and anchor targets ---------- */
+.skip { position: absolute; left: var(--space-md); top: -10rem; z-index: var(--z-tooltip); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-on-ink); font-weight: 600; }
+.skip:focus { top: var(--space-xs); }
+:is(main, section):focus { outline: none; }
+
 /* ---------- controls ---------- */
 .btn {
   --edge: 5px;

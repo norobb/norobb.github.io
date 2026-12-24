@@ -14,6 +14,9 @@ if (!reduced && window.Lenis) {
     if (!t) return;
     e.preventDefault();
     lenis.scrollTo(t, { offset: -16 });
+    // we took over the jump, so move keyboard focus along
+    t.tabIndex = -1;
+    t.focus({ preventScroll: true });
   }));
 }
 

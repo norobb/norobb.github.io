@@ -9,7 +9,7 @@ SAME = {  # names and words that read the same in German
     'Kotlin', 'Flutter', 'TypeScript', 'JavaScript', 'ESP32', 'C++', 'Swift', 'Android', 'abc', 'rpm', '45 rpm',
     'Kotlin, Compose', '1.1 Screen Intelligence', '1.3 Screen agent', 'Googly Eyes', 'Player', 'Carl Becker',
     'neozeo · carlbecker.de', 'Jaron Kramer', 'jkramer5103 · jkramertech.com', 'Discord: norobb', '(optional)',
-    'Kotlin 69%', 'TypeScript 29%', 'CSS, HTML 2%', 'Kotlin 80%', 'Rust 19%', '99%', 'EN', 'DE', 'English', 'Deutsch',
+    'Kotlin 75%', 'TypeScript 23%', '2%', 'Kotlin 81%', 'Rust 19%', '99%', 'EN', 'DE', 'English', 'Deutsch',
     'Language / Sprache', 'Screenshot', 'Devlog', 'Now', 'RSS', 'Bluey', ',', '.', '4', 'n', 'o', 'r', 'b',
 }
 ATTRS = ('alt', 'aria-label', 'title', 'placeholder')

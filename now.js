@@ -1,34 +1,45 @@
-/* Newest commits on /now, straight from GitHub. Public repos only; cached 15 minutes because GitHub allows 60 anonymous requests an hour. */
-(async () => {
-  const box = document.getElementById('commits'), list = document.getElementById('commits-list'), status = document.getElementById('commits-status');
-  const KEY = 'norobb-commits', API = 'https://api.github.com';
-  const get = async (path) => { const r = await fetch(API + path); if (!r.ok) throw new Error(r.status); return r.json(); };
-  box.hidden = false;
-  let cached = null;
-  try { cached = JSON.parse(localStorage.getItem(KEY)); } catch { /* storage blocked */ }
-  let commits = cached?.commits;
-  if (!(Date.now() - cached?.at < 9e5)) {
-    try {
-      // shortcut: the 5 last pushed repos (6 requests); raise if busy days hide projects
-      const repos = (await get('/users/norobb/repos?sort=pushed&per_page=5'));
-      const found = await Promise.allSettled(repos.map(async (repo) =>
-        (await get(`/repos/norobb/${repo.name}/commits?author=norobb&per_page=3`)).map((c) => (
-          { repo: repo.name, url: c.html_url, date: c.commit.author.date, msg: c.commit.message.split('\n')[0] }))));
-      const fresh = found.flatMap((f) => f.value || []).sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, 8);
-      if (!fresh.length) throw new Error('empty');
-      commits = fresh;
-      try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), commits })); } catch { /* storage blocked */ }
-    } catch { /* offline or rate limit: an older list is better than none */ }
+/* /now, live from GitHub: newest commits, the projects pushed last, the date. The HTML text stays if GitHub does not answer. */
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const link = (href, textContent) => ghEl('a', { className: 'text-link', href, textContent });
+
+  function projects(repos) {
+    const time = $('.now__date time');
+    time.dateTime = repos[0].pushed_at;
+    time.textContent = ghDay(repos[0].pushed_at, 'long');
+    $('.now__cards').replaceChildren(...repos.slice(0, 3).map((r) => ghEl('li', {}, ghEl('div', { className: 'more__item' },
+      ghEl('h2', { className: 'more__name', textContent: r.name }),
+      ghEl('p', { textContent: r.description || r.language || '' }),
+      ghEl('p', {}, link(r.html_url, tr(`Last push ${ghDay(r.pushed_at)}`, `Letzter Push ${ghDay(r.pushed_at)}`)))))));
+    $('#now-also').replaceChildren(...repos.slice(3, 7).flatMap((r, i) => [i ? ', ' : '', link(r.html_url, r.name)]), '.');
   }
-  if (!commits) { status.textContent = tr('GitHub is not answering right now. The link at the bottom has everything.', 'GitHub antwortet gerade nicht. Der Link unten hat alles.'); return; }
-  const day = new Intl.DateTimeFormat(LANG === 'de' ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'short' });
-  const el = (tag, props) => Object.assign(document.createElement(tag), props); // textContent only: messages are not markup
-  list.replaceChildren(...commits.map((c) => {
-    const a = el('a', { href: c.url });
-    a.append(el('span', { className: 'commits__repo', textContent: c.repo }),
-      el('time', { dateTime: c.date, textContent: day.format(new Date(c.date)) }),
-      el('span', { className: 'commits__msg', textContent: c.msg }));
-    const li = el('li'); li.append(a); return li;
-  }));
-  status.textContent = '';
+
+  async function commits(repos) {
+    // shortcut: the 5 repos pushed last (one request each); raise if busy days hide projects
+    const found = await Promise.allSettled(repos.slice(0, 5).map(async ({ name }) =>
+      (await ghGet(`/repos/norobb/${name}/commits?author=norobb&per_page=5`)).data
+        .filter((c) => c.parents.length < 2) // no merge commits
+        .map((c) => ({ name, url: c.html_url, date: c.commit.author.date, msg: c.commit.message.split('\n')[0] }))));
+    const newest = found.flatMap((f) => f.value || []).sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, 8);
+    if (!newest.length) throw new Error('no commits');
+    $('#commits-list').replaceChildren(...newest.map((c) => ghEl('li', {}, ghEl('a', { href: c.url },
+      ghEl('span', { className: 'commits__repo', textContent: c.name }),
+      ghEl('time', { dateTime: c.date, textContent: ghDay(c.date) }),
+      ghEl('span', { className: 'commits__msg', textContent: c.msg })))));
+  }
+
+  async function load() {
+    try {
+      const repos = (await ghRepos()).filter((r) => r.name !== 'norobb'); // the profile README is not a project
+      projects(repos);
+      await commits(repos);
+      $('#commits-status').textContent = '';
+    } catch {
+      if (!$('#commits-list').children.length) $('#commits-status').textContent = tr('GitHub is not answering right now. The link at the bottom has everything.', 'GitHub antwortet gerade nicht. Der Link unten hat alles.');
+    }
+  }
+  $('#commits').hidden = false;
+  load();
+  setInterval(() => { if (!document.hidden) load(); }, 301e3); // just after the cache runs out
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 })();

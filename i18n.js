@@ -19,6 +19,10 @@ const tr = (en, de) => (LANG === 'de' ? de : en);
     }
   }
 
+  // phones: the nav is a swipeable band, start it at the current page
+  const here = document.querySelector('.nav-links [aria-current]');
+  if (here) { const band = here.closest('ul'); band.scrollLeft = here.offsetLeft - (band.clientWidth - here.offsetWidth) / 2; }
+
   // switching reloads the page; a half-written message rides along
   const fields = [...document.querySelectorAll('#note-form :is(#nf-msg, #nf-from)')];
   try {

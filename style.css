@@ -614,11 +614,23 @@ mark { background: color-mix(in oklab, var(--color-accent) 75%, transparent); co
 .commits__list time { font-size: var(--text-sm); color: var(--color-muted); }
 .commits__msg { grid-column: 1 / -1; overflow-wrap: anywhere; }
 
-/* ---------- masthead on phones: name and language on one row, links as an even 4 x 2 grid ---------- */
+/* ---------- releases from GitHub: devlog cards and new journey cards ---------- */
+.jcard--release ul { display: grid; gap: var(--space-xs); margin: 0; padding-left: var(--space-lg); color: var(--color-ink-2); }
+.jcard--release ul li { overflow-wrap: anywhere; }
+.jcard--release li::marker { color: var(--color-accent-3); }
+.jcard__note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+
+/* ---------- masthead on phones: the links run on a tilted ink band like the marquee, swipe sideways ---------- */
 @media (max-width: 40rem) {
-  .mast-nav__inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-xs) var(--space-sm); }
-  .mast-nav nav { grid-column: 1 / -1; grid-row: 2; }
-  .nav-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2xs); }
-  .nav-links a { display: grid; place-items: center; min-height: 40px; padding: 0; font-size: clamp(0.72rem, 3.6vw, var(--text-sm)); border-radius: var(--radius-pill); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule); }
-  .nav-links a[aria-current="page"] { background: var(--color-ink); color: var(--color-paper); text-decoration: none; }
+  .mast-nav { border-bottom: 0; }
+  .mast-nav__inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm); padding-bottom: 0; }
+  .mast-nav nav { grid-column: 1 / -1; grid-row: 2; margin-inline: calc(-1 * var(--gutter) - 4px); rotate: -1deg; background: var(--grain), var(--color-ink); }
+  .nav-links { position: relative; flex-wrap: nowrap; justify-content: flex-start; gap: 0; padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links li { flex: none; display: flex; align-items: center; }
+  .nav-links li + li::before { content: ""; width: 9px; height: 9px; margin-inline: var(--space-sm); border-radius: var(--radius-pill); background: var(--color-accent-3); }
+  .nav-links li:nth-child(odd)::before { border-radius: 2px; rotate: 45deg; background: var(--color-mint); }
+  .nav-links a { display: flex; align-items: center; min-height: 52px; font-size: var(--text-lg); font-weight: 600; letter-spacing: -0.01em; color: var(--color-on-ink); }
+  .nav-links a:is(:hover, [aria-current="page"]) { color: var(--color-accent); text-decoration: none; }
+  .nav-links a:focus-visible { outline-color: var(--color-accent); outline-offset: -4px; }
 }

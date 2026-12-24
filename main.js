@@ -304,30 +304,40 @@ const demoIO = new IntersectionObserver(([e]) => { if (e.isIntersecting) { demoI
 demoIO.observe(els.demo);
 
 /* ---------- live numbers from GitHub (the baked-in values stay if this fails) ---------- */
+const LANG_COLOUR = { Kotlin: 'kotlin', TypeScript: 'ts', Rust: 'rust' };
 function gh(repo, els, repos) {
-  const url = `https://api.github.com/repos/norobb/${repo}`;
+  const url = `/repos/norobb/${repo}`;
   const find = (k) => els.flatMap((el) => $$(`[data-gh="${k}"]`, el));
   const put = (k, v) => find(k).forEach((n) => { n.textContent = v; });
   // each request fails on its own, so one error leaves the other numbers live
   const count = (k, query) => {
-    if (find(k).length) fetch(`${url}/commits?${query}per_page=1`).then((r) => {
-      const n = r.ok && r.headers.get('link')?.match(/page=(\d+)>; rel="last"/);
-      if (n) put(k, n[1]);
-    }).catch(() => {});
+    if (find(k).length) ghGet(`${url}/commits?${query}per_page=1`).then(({ last }) => { if (last) put(k, last); }).catch(() => {});
   };
   count('commits', '');
   count('mine', 'author=norobb&');
-  if (find('release').length) fetch(`${url}/releases?per_page=100`).then((r) => (r.ok ? r.json() : null))
-    .then((all) => {
-      const list = all?.filter((r) => !r.draft && !r.prerelease); // newest first
-      if (!list?.length) return;
-      const day = (r) => Date.parse(r.created_at.slice(0, 10));
-      put('releases', list.length);
-      put('release', list[0].tag_name.replace(/^v|-norobb$/g, ''));
-      put('release-days', Math.round((day(list[0]) - day(list.at(-1))) / 864e5) + 1);
-    }).catch(() => {});
+  if (find('release').length) ghReleases(repo).then((list) => {
+    if (!list.length) return;
+    const day = (r) => Date.parse(r.published_at.slice(0, 10));
+    put('releases', list.length);
+    put('release', ghVersion(list[0]));
+    put('release-days', Math.round((day(list[0]) - day(list.at(-1))) / 864e5) + 1);
+  }).catch(() => {});
+  const bar = els.map((el) => $('.langbar', el)).find(Boolean);
+  if (bar || find('top-language').length) ghGet(`${url}/languages`).then(({ data }) => {
+    const sum = Object.values(data).reduce((a, b) => a + b, 0);
+    if (!sum) return;
+    const top = Object.entries(data).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([name, n]) => [name, Math.round((n / sum) * 100)]);
+    put('top-language', `${top[0][1]}%`);
+    if (!bar) return;
+    const rest = 100 - top.reduce((a, [, n]) => a + n, 0);
+    const parts = [...top, [tr('Other', 'Sonstiges'), rest]].filter(([, n]) => n > 0);
+    const colour = (name) => LANG_COLOUR[name] || 'css';
+    bar.setAttribute('aria-label', parts.map(([name, n]) => tr(`${name} ${n} percent`, `${name} ${n} Prozent`)).join(', '));
+    bar.replaceChildren(...parts.map(([name, n]) => { const s = ghEl('span', { className: `langbar__seg langbar__seg--${colour(name)}` }); s.style.setProperty('--w', n); return s; }));
+    bar.nextElementSibling.replaceChildren(...parts.map(([name, n]) => ghEl('li', {}, ghEl('i', { className: `k-${colour(name)}` }), `${name} ${n}%`)));
+  }).catch(() => {});
   repos.then((all) => {
-    const info = all?.find((r) => r.name === repo);
+    const info = all.find((r) => r.name === repo);
     if (!info) return;
     const n = info.stargazers_count;
     put('stars', n ? tr(`${n} star${n === 1 ? '' : 's'}`, `${n} Stern${n === 1 ? '' : 'e'}`) : '');
@@ -339,10 +349,22 @@ function gh(repo, els, repos) {
   }).catch(() => {});
 }
 // one list request covers stars and last push for every repo
-const ghRepos = fetch('https://api.github.com/users/norobb/repos?per_page=100').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const repoList = ghRepos();
 const ghCards = {};
 $$('[data-repo]').forEach((el) => (ghCards[el.dataset.repo] ||= []).push(el));
-Object.entries(ghCards).forEach(([repo, els]) => gh(repo, els, ghRepos));
+Object.entries(ghCards).forEach(([repo, els]) => gh(repo, els, repoList));
+
+/* ---------- Dayflow journey: releases newer than the written cards add themselves ---------- */
+ghReleases('dayflow-assistant').then((list) => {
+  const newest = $$('time', els.track).at(-1).dateTime;
+  const fresh = list.filter((r) => r.published_at.slice(0, 10) > newest).reverse();
+  const colours = ['pear', 'mint', 'coral', 'blue'];
+  $('.jcard--next', els.track).before(...fresh.map((r, i) => ghEl('li', { className: `jcard jcard--${colours[i % 4]}` },
+    ghEl('time', { dateTime: r.published_at.slice(0, 10), textContent: ghDay(r.published_at) }),
+    ghEl('h3', { textContent: `Dayflow ${ghVersion(r)}` }),
+    ghEl('p', { className: 'jcard__note', textContent: ghNotes(r.body)[0] || '' }))));
+  if (fresh.length) measure();
+}).catch(() => {});
 
 /* ---------- toybox ---------- */
 const STACK = {

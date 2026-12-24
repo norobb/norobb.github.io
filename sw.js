@@ -6,7 +6,7 @@ const OWN = [
   '/', '/index.html', '/404.html', '/manifest.webmanifest',
   '/style.css', '/tokens.css', '/base.css',
   '/main.js', '/toys.js', '/outify.js', '/hero3d.js',
-  '/i18n.js', '/now.js', '/now/', '/devlog/', '/devlog/feed.xml',
+  '/i18n.js', '/github.js', '/now.js', '/devlog.js', '/now/', '/devlog/', '/devlog/feed.xml',
   '/devlog/2026-11-21-redesign.html', '/devlog/2026-12-19-outify-turntable.html', '/devlog/2026-12-21-untis-playground.html',
   '/devlog/2026-11-23-dayflow-android-2.html', '/devlog/2026-12-23-outify-2-4.html',
   '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png',

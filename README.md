@@ -17,6 +17,7 @@ Plain HTML, CSS and JavaScript, no build step. GitHub Pages serves the `main` br
 - `github.js`: GitHub requests for every page, kept 5 minutes; `node check_github.mjs` tests it
 - `now.js`: /now, with commits and projects live from GitHub
 - `devlog.js`: adds the newest releases to the devlog list
+- `build_feed.py`: writes the RSS feed from the entries and GitHub releases; `.github/workflows/feed.yml` runs it every hour
 - `check_devlog.py`: checks that devlog pages, list and feed agree
 - `manifest.webmanifest`, `icon-*.png`: makes the site installable
 - `sw.js`: service worker, so the site loads offline after one visit
@@ -30,6 +31,6 @@ Preview locally: `python3 -m http.server` and open http://localhost:8000
 
 1. Copy an entry to `devlog/YYYY-MM-DD-slug.html` and change `<title>`, the meta description (the excerpt), the canonical URL, the date, the heading and the text.
 2. Add a card at the top of the list in `devlog/index.html` with the same date, title and excerpt.
-3. Add an `<item>` at the top of `devlog/feed.xml` and set `lastBuildDate` to its `pubDate`.
+3. Run `python3 build_feed.py` to update `devlog/feed.xml`.
 4. Add the page to `OWN` in `sw.js`; German goes into `data-de` (the feed stays English).
 5. Run `python3 check_devlog.py`, `python3 check_i18n.py` and `python3 check_pwa.py`.

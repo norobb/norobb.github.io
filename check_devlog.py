@@ -43,19 +43,25 @@ for card in re.findall(r'<li class="jcard.*?</li>', index, re.S):
     listed[name] = (one(r'<time datetime="([^"]+)"', card, name), one(r'<a [^>]*>(.*?)</a>', card, name),
                     one(r'<p[^>]*>(.*?)</p>', card, name))
 
-feed = {}
+feed, links, stamps = {}, [], []
 try:
     channel = ET.parse(DEVLOG / 'feed.xml').find('channel')
     for tag in ('title', 'link', 'description', 'language', 'lastBuildDate'):
         check(channel.findtext(tag), f'feed.xml: channel has no <{tag}>')
     for item in channel.findall('item'):
         link, stamp = item.findtext('link', ''), item.findtext('pubDate', '')
-        check(link.startswith(BASE), f'feed.xml: link is not below {BASE}: {link}')
+        release = re.match(r'https://github\.com/norobb/[^/]+/releases/tag/', link)
+        check(link.startswith(BASE) or release, f'feed.xml: neither a devlog page nor a release: {link}')
         check(item.findtext('guid') == link, f'feed.xml: guid differs from link {link}')
         when = datetime.strptime(stamp, '%a, %d %b %Y %H:%M:%S %z')
         check(format_datetime(when) == stamp, f'feed.xml: wrong weekday or format: {stamp}')
+        links.append(link)
+        stamps.append(when)
+        if release:
+            continue  # only written entries have a page to compare with
         feed[link.removeprefix(BASE)] = (when.date().isoformat(), item.findtext('title'), item.findtext('description'))
-    check(len(feed) == len(channel.findall('item')), 'feed.xml: duplicate item')
+    check(len(links) == len(set(links)), 'feed.xml: duplicate item')
+    check(stamps == sorted(stamps, reverse=True), 'feed.xml: not newest first')
     newest = channel.findtext('item/pubDate')
     check(channel.findtext('lastBuildDate') == newest, f'feed.xml: lastBuildDate should be {newest}')
 except (ET.ParseError, ValueError, AttributeError) as error:

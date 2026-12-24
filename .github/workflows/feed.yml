@@ -1,0 +1,33 @@
+name: RSS feed
+on:
+  schedule:
+    - cron: '17 * * * *'
+  push:
+    branches: [main]
+    paths: ['devlog/*.html', 'build_feed.py', '.github/workflows/feed.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: feed
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - run: python3 build_feed.py && python3 check_devlog.py
+      - name: Publish if the feed changed
+        run: |
+          git diff --quiet devlog/feed.xml && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'RSS feed: new entries' devlog/feed.xml
+          git pull --rebase
+          git push
+          # a push with this token does not start a Pages build by itself
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

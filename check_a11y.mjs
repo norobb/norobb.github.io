@@ -84,6 +84,7 @@ try {
       target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === 'page');
     } catch { /* not up yet */ }
   }
+  assert.ok(target, `Chromium did not start: ${bin}`);
   ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => { ws.onopen = r; });
   ws.onmessage = (m) => { const d = JSON.parse(m.data); waiting.get(d.id)?.(d); };

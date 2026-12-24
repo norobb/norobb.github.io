@@ -33,7 +33,7 @@ for path in DEVLOG.glob('*.html'):
     html = path.read_text()
     date = one(r'<time datetime="([^"]+)"', html, path.name)
     check(path.name.startswith(date + '-'), f'{path.name}: file name and date {date} differ')
-    pages[path.name] = (date, one(r'<h1>(.*?)</h1>', html, path.name),
+    pages[path.name] = (date, one(r'<h1[^>]*>(.*?)</h1>', html, path.name),
                         one(r'<meta name="description" content="([^"]*)"', html, path.name))
 
 index = (DEVLOG / 'index.html').read_text()
@@ -41,7 +41,7 @@ listed = {}
 for card in re.findall(r'<li class="jcard.*?</li>', index, re.S):
     name = one(r'<a href="([^"]+)"', card, 'index.html')
     listed[name] = (one(r'<time datetime="([^"]+)"', card, name), one(r'<a [^>]*>(.*?)</a>', card, name),
-                    one(r'<p>(.*?)</p>', card, name))
+                    one(r'<p[^>]*>(.*?)</p>', card, name))
 
 feed = {}
 try:

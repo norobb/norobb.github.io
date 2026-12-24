@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Fails if index.html shows or reads out a text that has no German version. JS strings are not checked."""
+"""Fails if a page shows or reads out a text that has no German version. JS strings are not checked."""
+import glob
 import sys
 from html.parser import HTMLParser
 
@@ -9,7 +10,7 @@ SAME = {  # names and words that read the same in German
     'Kotlin, Compose', '1.1 Screen Intelligence', '1.3 Screen agent', 'Googly Eyes', 'Player', 'Carl Becker',
     'neozeo · carlbecker.de', 'Jaron Kramer', 'jkramer5103 · jkramertech.com', 'Discord: norobb', '(optional)',
     'Kotlin 69%', 'TypeScript 29%', 'CSS, HTML 2%', 'Kotlin 80%', 'Rust 19%', '99%', 'EN', 'DE', 'English', 'Deutsch',
-    'Language / Sprache', 'Screenshot', 'n', 'o', 'r', 'b',
+    'Language / Sprache', 'Screenshot', 'Devlog', 'Now', 'RSS', 'Bluey', ',', '.', '4', 'n', 'o', 'r', 'b',
 }
 ATTRS = ('alt', 'aria-label', 'title', 'placeholder')
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
@@ -50,7 +51,8 @@ def missing(source):
 
 
 assert missing('<body><p>Hello</p><img alt="A cat"></body>') and not missing('<body><p data-de="Hallo"><b>Hello</b></p></body>')
-found = missing(open(sys.argv[1] if len(sys.argv) > 1 else 'index.html', encoding='utf-8').read())
-for line, text in found:
-    print(f'index.html:{line}: no German for {text!r}')
+pages = sys.argv[1:] or ['index.html', '404.html', 'now/index.html', *sorted(glob.glob('devlog/*.html'))]
+found = [(page, *miss) for page in pages for miss in missing(open(page, encoding='utf-8').read())]
+for page, line, text in found:
+    print(f'{page}:{line}: no German for {text!r}')
 sys.exit(1 if found else 0)

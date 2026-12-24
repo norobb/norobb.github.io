@@ -28,4 +28,5 @@ Preview locally: `python3 -m http.server` and open http://localhost:8000
 1. Copy an entry to `devlog/YYYY-MM-DD-slug.html` and change `<title>`, the meta description (the excerpt), the canonical URL, the date, the heading and the text.
 2. Add a card at the top of the list in `devlog/index.html` with the same date, title and excerpt.
 3. Add an `<item>` at the top of `devlog/feed.xml` and set `lastBuildDate` to its `pubDate`.
-4. Run `python3 check_devlog.py`.
+4. Add the page to `OWN` in `sw.js`; German goes into `data-de` (the feed stays English).
+5. Run `python3 check_devlog.py`, `python3 check_i18n.py` and `python3 check_pwa.py`.

@@ -10,7 +10,7 @@ errors = []
 sw = read("sw.js")
 listed = {name: set(re.findall(r"'([^']+)'", re.search(rf"const {name} = \[(.*?)\];", sw, re.S)[1])) for name in ("OWN", "CDN")}
 for path in listed["OWN"]:
-    if not (root / (path.lstrip("/") or "index.html")).is_file():
+    if not (root / (path.lstrip("/") + ("index.html" if path.endswith("/") else ""))).is_file():
         errors.append(f"precached file does not exist: {path}")
 
 manifest = json.loads(read("manifest.webmanifest"))
@@ -22,6 +22,12 @@ for icon in manifest.get("icons", []):
     size = "%dx%d" % struct.unpack(">II", data[16:24])
     if size != icon["sizes"]:
         errors.append(f"{icon['src']}: is {size}, manifest says {icon['sizes']}")
+
+# every page and script of the site, except the game, which is left out on purpose
+for file in [*root.glob("*.js"), *root.glob("now/*.html"), *root.glob("devlog/*")]:
+    path = "/" + file.relative_to(root).as_posix().removesuffix("index.html")
+    if file.name != "sw.js" and path not in listed["OWN"]:
+        errors.append(f"not precached in sw.js: {path}")
 
 # everything the two pages and the stylesheet load must be precached
 used = set(re.findall(r'<(?:img|script)\b[^>]*?\bsrc="([^"]+)"', read("index.html")))

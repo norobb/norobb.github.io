@@ -21,51 +21,57 @@
   <link rel="preconnect" href="https://api.fontshare.com">
   <link href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
+  <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
   <header class="mast-nav">
     <div class="container mast-nav__inner">
       <a class="wordmark" href="../">norobb</a>
-      <nav aria-label="Main">
+      <nav aria-label="Main" data-de-aria-label="Hauptnavigation">
         <ul class="nav-links">
           <li><a href="../#dayflow">Dayflow</a></li>
           <li><a href="../#untis">Untis Neo</a></li>
           <li><a href="../#outify">Outify</a></li>
-          <li><a href="../#about">About</a></li>
-          <li><a href="../#friends">Friends</a></li>
-          <li><a href="./" aria-current="page">Now</a></li>
+          <li><a href="../#about" data-de="Über mich">About</a></li>
+          <li><a href="../devlog/">Devlog</a></li>
+          <li><a href="../#friends" data-de="Freunde">Friends</a></li>
+          <li><a href="../now/" aria-current="page">Now</a></li>
           <li><a href="https://github.com/norobb">GitHub</a></li>
         </ul>
       </nav>
+      <div class="lang" role="group" aria-label="Language / Sprache">
+        <button class="tab" type="button" data-setlang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button class="tab" type="button" data-setlang="de" lang="de" aria-label="Deutsch" aria-pressed="false">DE</button>
+      </div>
     </div>
   </header>
 
   <main class="now container">
-    <h1>What I’m up to now</h1>
-    <p class="now__date">Updated <time datetime="2026-12-23">23 December 2026</time></p>
+    <h1 data-de="Was ich gerade mache">What I’m up to now</h1>
+    <p class="now__date"><span data-de="Stand">Updated</span> <time datetime="2026-12-23" data-de="23. Dezember 2026">23 December 2026</time></p>
 
     <ul class="more now__cards">
       <li><div class="more__item">
         <h2 class="more__name">Outify</h2>
-        <p>Shipping fast: releases 2.4.0 to 2.4.4 since 18 December, with a Jam queue for guests, Wrapped, a sleep timer and quicker search.</p>
-        <p><a class="text-link" href="https://github.com/norobb/Outify/releases">See the releases</a></p>
+        <p data-de="Es geht schnell voran: Releases 2.4.0 bis 2.4.4 seit dem 18. Dezember, mit Spotify Blend, Wrapped, Sleep-Timer und schnellerer Suche.">Shipping fast: releases 2.4.0 to 2.4.4 since 18 December, with Spotify Blend, Wrapped, a sleep timer and quicker search.</p>
+        <p><a class="text-link" href="https://github.com/norobb/Outify/releases" data-de="Zu den Releases">See the releases</a></p>
       </div></li>
       <li><div class="more__item">
-        <h2 class="more__name">This website</h2>
-        <p>I added a turntable you can scratch, a message form, an easter egg hunt and an Untis Neo playground.</p>
-        <p><a class="text-link" href="../">Go and play</a></p>
+        <h2 class="more__name" data-de="Diese Website">This website</h2>
+        <p data-de="Neu sind ein Plattenspieler zum Scratchen, ein Nachrichtenformular, eine Ostereiersuche und eine Untis-Neo-Spielwiese.">I added a turntable you can scratch, a message form, an easter egg hunt and an Untis Neo playground.</p>
+        <p><a class="text-link" href="../" data-de="Ausprobieren">Go and play</a></p>
       </div></li>
       <li><div class="more__item">
-        <h2 class="more__name">ESP32 &amp; home automation</h2>
-        <p>Tinkering with little boards and making things at home switch themselves.</p>
-        <p><a class="text-link" href="https://github.com/norobb/esp32-security-key">My ESP32 security key</a></p>
+        <h2 class="more__name" data-de="ESP32 &amp; Hausautomation">ESP32 &amp; home automation</h2>
+        <p data-de="Ich bastle mit ESP32-Boards und Hausautomation.">Tinkering with ESP32 boards and home automation.</p>
+        <p><a class="text-link" href="https://github.com/norobb/esp32-security-key" data-de="Mein ESP32-Sicherheitsschlüssel, ein Fork von pico-fido2">My ESP32 security key, a fork of pico-fido2</a></p>
       </div></li>
     </ul>
 
-    <h2 class="now__also">Also on the workbench</h2>
-    <p><a class="text-link" href="https://github.com/norobb/dayflow-assistant">Dayflow</a>, <a class="text-link" href="https://github.com/norobb/Untis_Neo">Untis Neo</a> and <a class="text-link" href="https://github.com/norobb/bluey-by-riley-android">Bluey</a>.</p>
+    <h2 class="now__also" data-de="Außerdem auf der Werkbank">Also on the workbench</h2>
+    <p><a class="text-link" href="https://github.com/norobb/dayflow-assistant">Dayflow</a>, <a class="text-link" href="https://github.com/norobb/Untis_Neo">Untis Neo</a> <span data-de="und">and</span> <a class="text-link" href="https://github.com/norobb/bluey-by-riley-android">Bluey</a>.</p>
 
-    <p class="now__end">Newer than this page: <a class="text-link" href="https://github.com/norobb">my GitHub</a>. Or <a class="text-link" href="../#hi">say hi</a>.</p>
+    <p class="now__end"><span data-de="Neuer als diese Seite:">Newer than this page:</span> <a class="text-link" href="https://github.com/norobb" data-de="mein GitHub">my GitHub</a>. <span data-de="Oder">Or</span> <a class="text-link" href="../#hi" data-de="sag Hallo">say hi</a>.</p>
   </main>
 
   <footer class="footer">
@@ -77,5 +83,6 @@
       </ul>
     </div>
   </footer>
+  <script src="../i18n.js"></script>
 </body>
 </html>

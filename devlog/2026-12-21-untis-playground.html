@@ -14,31 +14,39 @@
   <link rel="preconnect" href="https://api.fontshare.com">
   <link href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
+  <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
   <header class="mast-nav">
     <div class="container mast-nav__inner">
       <a class="wordmark" href="../">norobb</a>
-      <nav aria-label="Main">
+      <nav aria-label="Main" data-de-aria-label="Hauptnavigation">
         <ul class="nav-links">
           <li><a href="../#dayflow">Dayflow</a></li>
           <li><a href="../#untis">Untis Neo</a></li>
           <li><a href="../#outify">Outify</a></li>
-          <li><a href="./">Devlog</a></li>
+          <li><a href="../#about" data-de="Über mich">About</a></li>
+          <li><a href="../devlog/">Devlog</a></li>
+          <li><a href="../#friends" data-de="Freunde">Friends</a></li>
+          <li><a href="../now/">Now</a></li>
           <li><a href="https://github.com/norobb">GitHub</a></li>
         </ul>
       </nav>
+      <div class="lang" role="group" aria-label="Language / Sprache">
+        <button class="tab" type="button" data-setlang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button class="tab" type="button" data-setlang="de" lang="de" aria-label="Deutsch" aria-pressed="false">DE</button>
+      </div>
     </div>
   </header>
 
   <main class="container devlog">
     <article class="post">
-      <time datetime="2026-12-21">21 December 2026</time>
-      <h1>Untis Neo, now to poke at</h1>
-      <p>You can now try <a class="text-link" href="../#untis">Untis Neo</a> right on the page, with a made-up week. Open a lesson for its details, watch the exam countdown, hide subjects and flip to dark mode. There is a grade calculator too.</p>
-      <p>The easter eggs also work by touch now, so phones are not left out. No spoilers here.</p>
+      <time datetime="2026-12-21" data-de="21. Dezember 2026">21 December 2026</time>
+      <h1 data-de="Untis Neo zum Anfassen">Untis Neo, now to poke at</h1>
+      <p data-de="Du kannst &lt;a class=&quot;text-link&quot; href=&quot;../#untis&quot;&gt;Untis Neo&lt;/a&gt; jetzt direkt auf der Seite ausprobieren, mit einer erfundenen Woche. Öffne eine Stunde für Details, sieh den Klausur-Countdown, blende Fächer aus und schalte auf dunkel. Einen Notenrechner gibt es auch.">You can now try <a class="text-link" href="../#untis">Untis Neo</a> right on the page, with a made-up week. Open a lesson for its details, watch the exam countdown, hide subjects and flip to dark mode. There is a grade calculator too.</p>
+      <p data-de="Die Ostereier gehen jetzt auch per Touch, Handys bleiben also nicht außen vor. Keine Spoiler hier.">The easter eggs also work by touch now, so phones are not left out. No spoilers here.</p>
     </article>
-    <p><a class="text-link" href="./">All entries</a></p>
+    <p><a class="text-link" href="./" data-de="Alle Einträge">All entries</a></p>
   </main>
 
   <footer class="footer">
@@ -48,8 +56,9 @@
         <li><a href="https://github.com/norobb">GitHub</a></li>
         <li><a href="https://discord.com/users/1131843979848200193">Discord: norobb</a></li>
       </ul>
-      <p class="footer__legal">Type: Chillax by Indian Type Foundry, via Fontshare.</p>
+      <p class="footer__legal" data-de="Schrift: Chillax von Indian Type Foundry, über Fontshare.">Type: Chillax by Indian Type Foundry, via Fontshare.</p>
     </div>
   </footer>
+  <script src="../i18n.js"></script>
 </body>
 </html>

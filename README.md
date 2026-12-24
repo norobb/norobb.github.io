@@ -5,6 +5,7 @@ My personal site: who I am, Untis Neo, Dayflow, Outify as a playable turntable, 
 Plain HTML, CSS and JavaScript, no build step. GitHub Pages serves the `main` branch as it is.
 
 - `index.html`: the page
+- `now/index.html`: the `/now` page, written by hand (update its date when you change it)
 - `style.css`, `tokens.css`, `base.css`: styles (colours and fonts live in `tokens.css`)
 - `hero3d.js`: the three.js hero scene
 - `main.js`: scroll effects, marquee, physics toybox, tilt

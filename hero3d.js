@@ -147,12 +147,12 @@ function start() {
     raf = requestAnimationFrame(tick);
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
-    const lift = Math.min(window.scrollY / window.innerHeight, 1.4) * view.hh * 0.6;
+    const lift = reduced ? 0 : Math.min(window.scrollY / window.innerHeight, 1.4) * view.hh * 0.6;
     const roam = reduced ? 0 : 1;
 
     ptr.vx *= 0.85; ptr.vy *= 0.85;
     // scrolling or swiping the page flings them along, with a bit of sideways scatter and spin
-    const dy = window.scrollY - lastScroll;
+    const dy = reduced ? 0 : window.scrollY - lastScroll;
     lastScroll = window.scrollY;
     const fling = Math.max(-1.5, Math.min(1.5, dy * (2 * view.hh / stage.clientHeight) * 0.9));
     for (const m of meshes) {

@@ -182,6 +182,12 @@ mark { background: color-mix(in oklab, var(--color-accent) 75%, transparent); co
   .journey__pin { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
   .js .journey__rail { overflow: visible; scroll-snap-type: none; }
 }
+/* nothing moves the track then: the page flows and the rail scrolls by itself */
+@media (min-width: 60rem) and (prefers-reduced-motion: reduce) {
+  .journey__pin { position: static; height: auto; }
+  .js .journey__rail { overflow-x: auto; }
+}
+.journey__rail:focus-visible { outline-color: var(--color-accent); outline-offset: -2px; }
 
 /* ---------- Untis: pinned 3D phone ---------- */
 .untis { padding-block: var(--section-gap-s) var(--section-gap); }

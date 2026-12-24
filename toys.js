@@ -350,9 +350,10 @@ $('.hero h1')?.addEventListener('click', (e) => {
 
 function party() {
   if (!reduced) $('main').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: 1400, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
-  confetti(reduced ? 30 : 120);
+  confetti(120);
 }
 function confetti(n) {
+  if (reduced) return;
   for (let i = 0; i < n; i++) {
     const c = document.createElement('i');
     c.className = 'confetto';
@@ -409,7 +410,7 @@ if (tt) {
     if (hidden.size === Object.keys(SUBJ).length) {
       const free = el('p', 'tt__free', tr('Free week. No lessons left, enjoy it while it lasts.', 'Freie Woche. Kein Unterricht mehr, genieß es, solange es geht.'));
       grid.replaceChildren(...kids, free);
-      if (!partied) { partied = true; confetti(reduced ? 30 : 90); egg('freeweek'); }
+      if (!partied) { partied = true; confetti(90); egg('freeweek'); }
     } else {
       for (let p = 0; p < 5; p++) {
         kids.push(el('span', 'tt__p', p + 1));

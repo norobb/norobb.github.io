@@ -291,10 +291,11 @@ async function play(i, instant = false) {
     if (reduced) return;
     await wait(4200, id);
     while (paused || hovering) await wait(400, id);
+    dOut.ariaLive = 'off'; // the loop would be read out forever
     play((scene + 1) % SCENES.length);
   } catch { /* a newer run took over */ }
 }
-tabs.forEach((t, k) => t.addEventListener('click', () => play(k, reduced)));
+tabs.forEach((t, k) => t.addEventListener('click', () => { dOut.ariaLive = 'polite'; play(k, reduced); }));
 pauseBtn.addEventListener('click', () => {
   paused = !paused;
   pauseBtn.setAttribute('aria-pressed', String(paused));

@@ -1,0 +1,77 @@
+// Offline support. Own files: network first (no hashed names). CDN files: cache first (fixed URLs).
+const CACHE = 'norobb-v1';
+
+// check_pwa.py fails if a file the page loads is missing here
+const OWN = [
+  '/', '/index.html', '/404.html', '/manifest.webmanifest',
+  '/style.css', '/tokens.css', '/base.css',
+  '/main.js', '/toys.js', '/outify.js', '/hero3d.js',
+  '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png',
+  '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png',
+  '/images/dayflow-demo.jpg', '/images/outify-logo.svg',
+  '/images/outify-home.jpg', '/images/outify-player.jpg', '/images/outify-lyrics.jpg',
+  '/images/untis-timetable.jpg', '/images/untis-exams.jpg', '/images/untis-details.jpg',
+];
+const FONT_CSS = 'https://api.fontshare.com/v2/css?f[]=chillax@500,600&display=swap';
+const CDN = [
+  'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js',
+  'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js',
+  'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js',
+  'https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js',
+  'https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js',
+];
+const CDN_HOSTS = ['cdn.jsdelivr.net', 'cdn.fontshare.com'];
+
+// shortcut: waits for the cache write before answering; use event.waitUntil if large files get added
+async function save(request, response) {
+  if (response.status === 200) {
+    const copy = response.clone();
+    // a full disk must not turn a good response into a failed one
+    await caches.open(CACHE).then((c) => c.put(request, copy)).catch(() => {});
+  }
+  return response;
+}
+
+const grab = async (url) => save(url, await fetch(url));
+
+self.addEventListener('install', (e) => e.waitUntil((async () => {
+  const cache = await caches.open(CACHE);
+  await cache.addAll(OWN.map((url) => new Request(url, { cache: 'reload' })));
+  // a CDN hiccup must not block the install
+  const fonts = grab(FONT_CSS).then(async (res) => {
+    const files = (await res.clone().text()).matchAll(/url\(['"]?([^'")]+\.woff2)/g);
+    await Promise.all([...files].map((m) => grab(new URL(m[1], FONT_CSS).href)));
+  });
+  await Promise.allSettled([...CDN.map(grab), fonts]);
+  await self.skipWaiting();
+})()));
+
+self.addEventListener('activate', (e) => e.waitUntil((async () => {
+  for (const key of await caches.keys()) if (key.startsWith('norobb-') && key !== CACHE) await caches.delete(key);
+  await self.clients.claim();
+})()));
+
+self.addEventListener('fetch', (e) => {
+  const { request } = e;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (CDN_HOSTS.includes(url.hostname)) {
+    // fetched by URL so the response is CORS, not opaque, and can be stored
+    e.respondWith(caches.match(request.url, { ignoreVary: true }).then((hit) => hit || grab(request.url)));
+  } else if (url.origin === location.origin || url.hostname === 'api.fontshare.com') {
+    e.respondWith(networkFirst(request, url.origin === location.origin));
+  }
+});
+
+async function networkFirst(request, own) {
+  try {
+    // revalidate own files, so a push never leaves old and new files mixed
+    return await save(request, await fetch(request, own ? { cache: 'no-cache' } : undefined));
+  } catch (err) {
+    const page = request.mode === 'navigate';
+    const hit = await caches.match(request, { ignoreSearch: page, ignoreVary: true })
+      || (page && await caches.match('/404.html'));
+    if (hit) return hit;
+    throw err;
+  }
+}

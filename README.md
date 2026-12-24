@@ -15,6 +15,11 @@ Plain HTML, CSS and JavaScript, no build step. GitHub Pages serves the `main` br
 - `i18n.js`: English/German switch (`?lang=de`, remembered in the browser). New texts need `data-de` / `data-de-<attribute>` in the HTML or `tr('English', 'Deutsch')` in JS; `python3 check_i18n.py` finds HTML texts without German
 - `devlog/`: one HTML page per entry, the list (`index.html`) and the RSS feed (`feed.xml`)
 - `check_devlog.py`: checks that devlog pages, list and feed agree
+- `manifest.webmanifest`, `icon-*.png`: makes the site installable
+- `sw.js`: service worker, so the site loads offline after one visit
+- `404.html`: not-found page, also shown offline for pages never opened
+
+A new file that the page loads goes into the precache list in `sw.js`; `python3 check_pwa.py` tells you if one is missing.
 
 Preview locally: `python3 -m http.server` and open http://localhost:8000
 

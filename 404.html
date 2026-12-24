@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>404 · norobb</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <meta name="theme-color" content="#f2efe6">
+  <link href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .lost { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: var(--space-lg); text-align: center; }
+    .lost__num { display: flex; align-items: center; font-size: clamp(6rem, min(32vw, 30svh), 18rem); font-weight: 600; line-height: 1; }
+    .lost__zero { font: inherit; border: 0; padding: 0; cursor: pointer; background: none; color: var(--color-accent-3); transition: rotate var(--dur-long) var(--ease-spring); }
+  </style>
+</head>
+<body>
+  <main class="lost container">
+    <p class="lost__num">4<button class="lost__zero" type="button" aria-label="Spin the zero">0</button>4</p>
+    <h1>Nothing here.</h1>
+    <p class="lead">This page doesn’t exist, or you’re offline and haven’t opened it yet. Tap the zero while you’re at it.</p>
+    <a class="btn btn--primary" href="/">Take me home</a>
+  </main>
+  <script>
+    let turns = 0;
+    document.querySelector('.lost__zero').addEventListener('click', (e) => { e.currentTarget.style.rotate = `${++turns}turn`; });
+  </script>
+</body>
+</html>

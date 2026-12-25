@@ -1,5 +1,5 @@
 // Offline support. Own files: network first (no hashed names). CDN files: cache first (fixed URLs).
-const CACHE = 'norobb-v1';
+const CACHE = 'norobb-v2';
 
 // check_pwa.py fails if a file the page loads is missing here
 const OWN = [
@@ -68,8 +68,10 @@ self.addEventListener('fetch', (e) => {
 
 async function networkFirst(request, own) {
   try {
+    // one entry per page, whatever the query: offline then finds the newest one, not the first
+    const key = request.mode === 'navigate' ? request.url.split('?')[0] : request;
     // revalidate own files, so a push never leaves old and new files mixed
-    return await save(request, await fetch(request, own ? { cache: 'no-cache' } : undefined));
+    return await save(key, await fetch(request, own ? { cache: 'no-cache' } : undefined));
   } catch (err) {
     const page = request.mode === 'navigate';
     const hit = await caches.match(request, { ignoreSearch: page, ignoreVary: true })

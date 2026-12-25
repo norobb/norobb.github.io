@@ -11,6 +11,9 @@ Plain HTML, CSS and JavaScript, no build step. GitHub Pages serves the `main` br
 - `main.js`: scroll effects, marquee, physics toybox, tilt
 - `toys.js`: small interactive bits, the Untis Neo timetable and grade calculator, and most easter eggs (each one also works by touch) (runs after `main.js`; the egg counter, `egg(id)`, lives in `main.js`)
 - `outify.js`: the Outify turntable, Web Audio beats, synced lyrics, signal chain (runs after `main.js`)
+- `longcut.js`, `longcut-worker.js`: the Longcut section (map, fingerpost, zoom out). The router is the app's own, loaded from `/longcut/` (the [longcut](https://github.com/norobb/longcut) Pages site); to preview it locally, serve that site's files under `/longcut/`
+- `data/longcut-map.json`: simplified map of Manhattan (© OpenStreetMap contributors, ODbL), land outlines (Natural Earth) and an example route for when `/longcut/` is not there
+- `fonts/`: National Park, subset to Latin (SIL Open Font License)
 - `images/`: app screenshots
 - `i18n.js`: English/German switch (`?lang=de`, remembered in the browser). New texts need `data-de` / `data-de-<attribute>` in the HTML or `tr('English', 'Deutsch')` in JS; `python3 check_i18n.py` finds HTML texts without German
 - `devlog/`: one HTML page per entry, the list (`index.html`) and the RSS feed (`feed.xml`)

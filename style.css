@@ -652,3 +652,75 @@ mark { background: color-mix(in oklab, var(--color-accent) 75%, transparent); co
   .nav-links a:active { --edge: 1px; translate: 0 3px; }
   .nav-links a:focus-visible { outline-color: var(--color-accent); outline-offset: 2px; }
 }
+
+/* ---------- Longcut: Fingerpost. Yellow plates with pointed ends, a post, blaze marks, National Park (see fonts/OFL-NationalPark.txt) ---------- */
+@font-face { font-family: "National Park"; src: url("fonts/national-park.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+.lc { --lc-blaze: #FFCB1F; --lc-ink: #15181A; --lc-ground: #EDF0EA; --lc-high: #E0E5DC; --lc-post: #59615B; padding-block: var(--section-gap-s); background: var(--lc-ground); color: var(--lc-ink); font-family: "National Park", var(--font-body); font-size: 1.0625rem; }
+.lc h2, .lc h3 { font-family: inherit; font-weight: 800; letter-spacing: -0.01em; }
+.lc h2 { font-size: clamp(3rem, 6vw + 0.5rem, 6.5rem); line-height: 1; }
+.lc .lead { margin-top: var(--space-lg); max-width: 50ch; }
+.lc .text-link { color: var(--lc-ink); text-decoration-color: var(--lc-blaze); text-decoration-thickness: 4px; }
+.lc .repo-meta, .lc .lc__fine { color: var(--lc-post); }
+.lc__head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-xl); }
+.lc__mark { width: clamp(72px, 8vw, 112px); height: auto; padding: clamp(6px, 0.8vw, 10px); border-radius: 6px; background: var(--lc-blaze); }
+.lc__stage { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-2xl); margin-top: var(--space-2xl); align-items: start; }
+.lc__map { position: relative; aspect-ratio: 4 / 3.3; border: 2px solid var(--lc-ink); border-radius: 14px; overflow: hidden; background: var(--lc-ground); }
+.lc__map canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; cursor: crosshair; }
+.lc__pin { position: absolute; left: 0; top: 0; width: 48px; height: 48px; margin: -24px 0 0 -24px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
+.lc__pin:active { cursor: grabbing; }
+.lc__pin::after { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: #FFF; border: 4px solid var(--lc-ink); box-shadow: 0 2px 0 rgb(21 24 26 / 0.3); }
+.lc__pin--to::after { inset: 12px; border-radius: 3px; rotate: 45deg; background: var(--lc-blaze); border-width: 3px; }
+.lc__pin:focus-visible { outline: 3px solid var(--color-focus); border-radius: 50%; }
+.lc__osm { position: absolute; right: 0; bottom: 0; padding: 0 6px; border-radius: 6px 0 0 0; background: rgb(255 255 255 / 0.85); font-size: 0.75rem; }
+.lc__controls { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xs); margin-top: var(--space-md); }
+.lc .tab { min-height: 44px; border-radius: 12px; font-family: inherit; font-size: 1rem; color: var(--lc-ink); background: var(--lc-high); }
+.lc .tab[aria-pressed="true"] { background: var(--lc-ink); color: var(--lc-ground); }
+.lc__modes { display: flex; gap: var(--space-2xs); }
+.lc__engine { margin-top: var(--space-md); }
+.lc__engine > p:first-child { max-width: 52ch; min-height: 3em; }
+.lc__bar { display: flex; align-items: center; gap: var(--space-sm); font-variant-numeric: tabular-nums; }
+.lc__bar progress { flex: 1; max-width: 22rem; height: 10px; accent-color: var(--lc-ink); }
+.lc__load { margin-top: var(--space-xs); }
+
+/* the post runs behind the plates; each plate is a board with a pointed end, hung on it */
+.lc__post { position: relative; display: grid; gap: var(--space-md); padding: var(--space-xl) 0 var(--space-2xl); perspective: 900px; }
+.lc__post::before { content: ""; position: absolute; left: 22px; top: 0; bottom: 0; width: 16px; border-radius: 3px; background: var(--lc-post); }
+.lc__post::after { content: ""; position: absolute; left: 21px; top: -10px; width: 18px; height: 18px; background: var(--lc-post); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.lc__plate { --tip: 30px; position: relative; display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transform-origin: 30px 50%; filter: drop-shadow(0 2px 0 rgb(21 24 26 / 0.18)); transition: translate var(--dur-short) var(--ease-spring), rotate var(--dur-short) var(--ease-spring); }
+.lc__face { display: flex; flex-wrap: wrap; justify-content: space-between; align-content: center; align-items: center; column-gap: var(--space-sm); min-height: 108px; padding: var(--space-sm) calc(var(--tip) + var(--space-xs)) var(--space-sm) 56px; border-radius: 6px 0 0 6px; background: var(--lc-high); clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%); }
+.lc__face::before { content: ""; position: absolute; left: 25px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--lc-post); }
+.lc__face b { display: flex; align-items: center; gap: var(--space-xs); font-size: 1.375rem; font-weight: 700; }
+.lc__face strong { font-size: clamp(1.75rem, 1.5vw + 1.25rem, 2.75rem); font-weight: 800; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lc__face small { width: 100%; min-height: 1.4em; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.lc__plate[aria-pressed="true"] { translate: 10px 0; }
+.lc__plate[aria-pressed="true"] .lc__face { background: var(--lc-blaze); }
+.lc__plate[aria-pressed="false"]:hover:not(:disabled) { rotate: -1deg; translate: 4px 0; }
+.lc__plate:disabled { cursor: progress; }
+.lc__plate:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+/* route kinds differ by the blaze shape: diamond, two bars, one bar */
+.lc__blaze { flex: none; width: 16px; height: 16px; background: var(--lc-ink); }
+.lc__blaze--scenic { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.lc__blaze--balanced { clip-path: polygon(8% 0, 38% 0, 38% 100%, 8% 100%, 8% 0, 62% 0, 92% 0, 92% 100%, 62% 100%, 62% 0); }
+.lc__blaze--direct { clip-path: inset(0 35%); }
+.lc__facts { min-height: 3em; font-weight: 600; }
+
+.lc__out { margin-top: var(--space-3xl); padding-top: var(--space-xl); border-top: 2px solid var(--lc-ink); }
+.lc__out h3 { font-size: clamp(1.75rem, 2vw + 1rem, 2.75rem); }
+.lc__out > p { margin-top: var(--space-sm); max-width: 60ch; }
+.lc__sky { position: relative; margin-top: var(--space-lg); border-radius: 14px; overflow: hidden; background: #0D1110; }
+.lc__sky canvas { display: block; width: 100%; height: clamp(320px, 60vh, 520px); touch-action: pan-y; }
+.lc__sky canvas:focus-visible { outline-offset: -5px; outline-color: var(--lc-blaze); }
+.lc__scale { position: absolute; left: var(--space-sm); top: var(--space-sm); max-width: calc(100% - var(--space-lg)); padding: var(--space-2xs) var(--space-lg) var(--space-2xs) var(--space-sm); background: var(--lc-blaze); font-weight: 700; font-variant-numeric: tabular-nums; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%); }
+.lc__zoom { display: grid; gap: var(--space-sm); margin-top: var(--space-md); }
+.lc__zoom input { width: 100%; min-height: 32px; accent-color: var(--lc-ink); }
+.lc__zoom div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2xs); }
+.lc .lc__fine { margin-top: var(--space-md); font-size: var(--text-sm); }
+@media (max-width: 60rem) { .lc__stage { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); } .lc__map { aspect-ratio: 1 / 1.05; } }
+@media (max-width: 40rem) {
+  .lc__head { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+  .lc__face { --tip: 24px; min-height: 88px; padding-left: 48px; }
+  .lc__plate { --tip: 24px; }
+  .lc__face::before { left: 25px; }
+  .lc__modes .tab, .lc__zoom .tab { padding-inline: var(--space-sm); }
+}
+@media (prefers-reduced-motion: reduce) { .lc__plate { transition: none; } .lc__plate[aria-pressed="false"]:hover { rotate: none; } }

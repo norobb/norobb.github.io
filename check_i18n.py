@@ -5,12 +5,12 @@ import sys
 from html.parser import HTMLParser
 
 SAME = {  # names and words that read the same in German
-    'norobb', 'Dayflow', 'Untis Neo', 'Outify', 'GitHub', 'UntisPlus', 'librespot', 'Soloist', 'Spotify', 'PCM',
+    'norobb', 'Dayflow', 'Untis Neo', 'Outify', 'Longcut', 'GitHub', 'UntisPlus', 'librespot', 'Soloist', 'Spotify', 'PCM',
     'Kotlin', 'Flutter', 'TypeScript', 'JavaScript', 'ESP32', 'C++', 'Swift', 'Android', 'abc', 'rpm', '45 rpm',
     'Kotlin, Compose', '1.1 Screen Intelligence', '1.3 Screen agent', 'Googly Eyes', 'Player', 'Carl Becker',
     'neozeo · carlbecker.de', 'Jaron Kramer', 'jkramer5103 · jkramertech.com', 'Discord: norobb', '(optional)',
     'Kotlin 75%', 'TypeScript 23%', '2%', 'Kotlin 81%', 'Rust 19%', '99%', 'EN', 'DE', 'English', 'Deutsch',
-    'Language / Sprache', 'Screenshot', 'Devlog', 'Now', 'RSS', 'Bluey', ',', '.', '4', 'n', 'o', 'r', 'b',
+    'Language / Sprache', '© OpenStreetMap', '…', 'Screenshot', 'Devlog', 'Now', 'RSS', 'Bluey', ',', '.', '4', 'n', 'o', 'r', 'b',
 }
 ATTRS = ('alt', 'aria-label', 'title', 'placeholder')
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}

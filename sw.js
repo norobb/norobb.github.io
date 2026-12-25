@@ -1,14 +1,15 @@
 // Offline support. Own files: network first (no hashed names). CDN files: cache first (fixed URLs).
-const CACHE = 'norobb-v2';
+const CACHE = 'norobb-v3';
 
 // check_pwa.py fails if a file the page loads is missing here
 const OWN = [
   '/', '/index.html', '/404.html', '/manifest.webmanifest',
   '/style.css', '/tokens.css', '/base.css',
-  '/main.js', '/toys.js', '/outify.js', '/hero3d.js',
+  '/main.js', '/toys.js', '/outify.js', '/hero3d.js', '/longcut.js', '/longcut-worker.js',
+  '/data/longcut-map.json', '/fonts/national-park.woff2', '/fonts/OFL-NationalPark.txt', '/images/longcut-mark.svg',
   '/i18n.js', '/github.js', '/now.js', '/devlog.js', '/now/', '/devlog/', '/devlog/feed.xml',
   '/devlog/2026-11-21-redesign.html', '/devlog/2026-12-19-outify-turntable.html', '/devlog/2026-12-21-untis-playground.html',
-  '/devlog/2026-11-23-dayflow-android-2.html', '/devlog/2026-12-23-outify-2-4.html',
+  '/devlog/2026-11-23-dayflow-android-2.html', '/devlog/2026-12-23-outify-2-4.html', '/devlog/2026-12-25-longcut.html',
   '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png',
   '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png',
   '/images/dayflow-demo.jpg', '/images/outify-logo.svg',
@@ -58,6 +59,8 @@ self.addEventListener('fetch', (e) => {
   const { request } = e;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  // Longcut's map data and core are large and live under its own page: let them stream past, so the progress bar is true
+  if (/^\/longcut\/.*\.(bin|wasm|pmtiles)$/.test(url.pathname)) return;
   if (CDN_HOSTS.includes(url.hostname)) {
     // fetched by URL so the response is CORS, not opaque, and can be stored
     e.respondWith(caches.match(request.url, { ignoreVary: true }).then((hit) => hit || grab(request.url)));

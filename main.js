@@ -14,6 +14,9 @@ if (!reduced && window.Lenis) {
     if (!t) return;
     e.preventDefault();
     lenis.scrollTo(t, { offset: -16 });
+    // we took over the jump, so move keyboard focus along
+    t.tabIndex = -1;
+    t.focus({ preventScroll: true });
   }));
 }
 
@@ -65,7 +68,7 @@ const rows = $$('.marquee__row').map((row) => {
 const els = {
   progress: $('.progress'), hero: $('.hero'),
   untisTrack: $('.untis__track'), phone: $('.phone3d'), steps: $$('.steps li'), screens: $$('.phone3d__body img'),
-  journey: $('.journey'), track: $('.journey__track'),
+  journey: $('.journey'), rail: $('.journey__rail'), track: $('.journey__track'),
   about: $('.about'), close: $('.close'), letters: $$('.close__name span'),
   demo: $('#df-demo'),
 };
@@ -75,6 +78,8 @@ function measure() {
   // size the horizontal journey's pin track first, then read positions
   const shift = Math.max(0, els.track.scrollWidth - innerWidth + 64);
   els.journey.style.height = box.wide && !reduced ? `${innerHeight + shift}px` : '';
+  // a rail that scrolls by itself has to be reachable by keyboard
+  els.rail.tabIndex = (!box.wide || reduced) && els.rail.scrollWidth > els.rail.clientWidth ? 0 : -1;
   const y = window.scrollY;
   const top = (el) => el.getBoundingClientRect().top + y;
   box.vh = innerHeight;
@@ -286,10 +291,11 @@ async function play(i, instant = false) {
     if (reduced) return;
     await wait(4200, id);
     while (paused || hovering) await wait(400, id);
+    dOut.ariaLive = 'off'; // the loop would be read out forever
     play((scene + 1) % SCENES.length);
   } catch { /* a newer run took over */ }
 }
-tabs.forEach((t, k) => t.addEventListener('click', () => play(k, reduced)));
+tabs.forEach((t, k) => t.addEventListener('click', () => { dOut.ariaLive = 'polite'; play(k, reduced); }));
 pauseBtn.addEventListener('click', () => {
   paused = !paused;
   pauseBtn.setAttribute('aria-pressed', String(paused));

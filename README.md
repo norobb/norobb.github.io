@@ -15,6 +15,7 @@ Plain HTML, CSS and JavaScript, no build step. GitHub Pages serves the `main` br
 - `i18n.js`: English/German switch (`?lang=de`, remembered in the browser). New texts need `data-de` / `data-de-<attribute>` in the HTML or `tr('English', 'Deutsch')` in JS; `python3 check_i18n.py` finds HTML texts without German
 - `devlog/`: one HTML page per entry, the list (`index.html`) and the RSS feed (`feed.xml`)
 - `github.js`: GitHub requests for every page, kept 5 minutes; `node check_github.mjs` tests it
+- `check_a11y.mjs`: keyboard, contrast, reduced motion, mobile and lazy loading in a headless Chromium; `node check_a11y.mjs`
 - `now.js`: /now, with commits and projects live from GitHub
 - `devlog.js`: adds the newest releases to the devlog list
 - `build_feed.py`: writes the RSS feed from the entries and GitHub releases; `.github/workflows/feed.yml` runs it every hour

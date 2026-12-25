@@ -5,8 +5,15 @@
     <link>https://norobb.github.io/devlog/</link>
     <description>Short notes on what changes on norobb’s site and in the projects on it.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 24 Dec 2026 20:36:19 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 22:39:59 +0000</lastBuildDate>
     <atom:link href="https://norobb.github.io/devlog/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Outify 2.4.7</title>
+      <link>https://github.com/norobb/Outify/releases/tag/2.4.7-norobb</link>
+      <guid>https://github.com/norobb/Outify/releases/tag/2.4.7-norobb</guid>
+      <pubDate>Thu, 24 Dec 2026 22:39:59 +0000</pubDate>
+      <description>Jam: join from the Jam sheet by pasting a link or taking a photo of the QR code. spotify:socialsession links open the join preview, and removing members uses the right session. Friend activity: see what the people you follow listened to. This uses an unofficial Spotify service, which Spotify may refuse or change. Recap: a new "all time" period and your listening habits.</description>
+    </item>
     <item>
       <title>Outify 2.4.6</title>
       <link>https://github.com/norobb/Outify/releases/tag/2.4.6-norobb</link>
@@ -41,13 +48,6 @@
       <guid>https://github.com/norobb/Outify/releases/tag/2.4.3-norobb</guid>
       <pubDate>Mon, 21 Dec 2026 16:53:01 +0000</pubDate>
       <description>Search: the top result appears as soon as songs, artists and albums are in, without waiting for playlists. The first search after starting the app is faster, and repeating a recent search is instant. Search: tapping the Search tab again clears the field for a new search. Search: "Folge 12" and similar search albums instead of podcasts; when many song hits come from one album, that album is the top result; umlauts match their spelled-out forms.</description>
-    </item>
-    <item>
-      <title>Outify 2.4.2</title>
-      <link>https://github.com/norobb/Outify/releases/tag/2.4.2-norobb</link>
-      <guid>https://github.com/norobb/Outify/releases/tag/2.4.2-norobb</guid>
-      <pubDate>Mon, 21 Dec 2026 15:25:14 +0000</pubDate>
-      <description>Audio dramas (Die drei ??? and similar): recognised automatically, or per artist with the headphones button on the album screen. Where you stopped is saved; the album shows a resume card, chapters, and heard chapters dimmed, and Home lists unfinished ones under "Continue audio dramas" with a one-tap resume. Queue: while Soloist plays, the queue shows queued songs and the rest of the album again (the native library now passes the Connect queue). Queue: previous tracks no longer show the upcoming ones.</description>
     </item>
     <item>
       <title>Untis Neo, now to poke at</title>

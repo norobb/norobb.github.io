@@ -74,9 +74,17 @@ async function networkFirst(request, own) {
     return await save(key, await fetch(request, own ? { cache: 'no-cache' } : undefined));
   } catch (err) {
     const page = request.mode === 'navigate';
-    const hit = await caches.match(request, { ignoreSearch: page, ignoreVary: true })
-      || (page && await caches.match('/404.html'));
+    const hit = await caches.match(request, { ignoreSearch: page, ignoreVary: true });
     if (hit) return hit;
+    if (page) {
+      // /now is cached as /now/: redirect as the host does, so relative paths stay right
+      const url = new URL(request.url);
+      if (!url.pathname.endsWith('/') && await caches.match(`${url.origin}${url.pathname}/`)) {
+        return Response.redirect(`${url.origin}${url.pathname}/${url.search}`);
+      }
+      const missing = await caches.match('/404.html');
+      if (missing) return missing;
+    }
     throw err;
   }
 }

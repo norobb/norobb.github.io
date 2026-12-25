@@ -46,4 +46,10 @@ assert(store.some(([u]) => u.includes('css?f[]=')), 'the font CSS keeps its quer
 
 assert.equal(await shown('/nope'), 'not found');
 
+// /now without the slash goes to the cached /now/, so its relative paths stay right
+await see('/now/', 'v6');
+const moved = await visit('/now?lang=de');
+assert.equal(moved.status, 302);
+assert.equal(moved.headers.get('location'), `${origin}/now/?lang=de`);
+
 console.log('sw ok');

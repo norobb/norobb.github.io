@@ -5,8 +5,15 @@
     <link>https://norobb.github.io/devlog/</link>
     <description>Short notes on what changes on norobb’s site and in the projects on it.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 24 Dec 2026 22:39:59 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 13:04:27 +0000</lastBuildDate>
     <atom:link href="https://norobb.github.io/devlog/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Outify 2.4.7.1</title>
+      <link>https://github.com/norobb/Outify/releases/tag/2.4.7.1-norobb</link>
+      <guid>https://github.com/norobb/Outify/releases/tag/2.4.7.1-norobb</guid>
+      <pubDate>Fri, 25 Dec 2026 13:04:27 +0000</pubDate>
+      <description>Android Auto: the tabs are no longer empty when the Spotify session is lost. Recent and Playlists come from the phone, a failed session is retried, and the tabs reload once it is back. Android Auto: tab titles fit, playlists have covers, and shuffle and repeat show when they are off. ListenBrainz: storing the token failed, so the account could not stay connected. Connect it again in the settings.</description>
+    </item>
     <item>
       <title>Outify 2.4.7</title>
       <link>https://github.com/norobb/Outify/releases/tag/2.4.7-norobb</link>
@@ -41,13 +48,6 @@
       <guid>https://github.com/norobb/Outify/releases/tag/2.4.4-norobb</guid>
       <pubDate>Wed, 23 Dec 2026 07:43:14 +0000</pubDate>
       <description>Spotify links open in Outify: songs, albums, artists, playlists, podcasts, profiles, search and spotify.link short links, also when the app is closed. Allow it once under Settings → Misc → "Open Spotify links in Outify". Pages Outify does not know open in the browser. Offline: liked songs and the library show without a connection, and the app reconnects by itself after losing the network. When Android blocks the network for Outify, downloads play right away. Songs that are not downloaded can be added to the queue while a download plays.</description>
-    </item>
-    <item>
-      <title>Outify 2.4.3</title>
-      <link>https://github.com/norobb/Outify/releases/tag/2.4.3-norobb</link>
-      <guid>https://github.com/norobb/Outify/releases/tag/2.4.3-norobb</guid>
-      <pubDate>Mon, 21 Dec 2026 16:53:01 +0000</pubDate>
-      <description>Search: the top result appears as soon as songs, artists and albums are in, without waiting for playlists. The first search after starting the app is faster, and repeating a recent search is instant. Search: tapping the Search tab again clears the field for a new search. Search: "Folge 12" and similar search albums instead of podcasts; when many song hits come from one album, that album is the top result; umlauts match their spelled-out forms.</description>
     </item>
     <item>
       <title>Untis Neo, now to poke at</title>

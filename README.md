@@ -21,7 +21,7 @@ Plain HTML, CSS and JavaScript, no build step. GitHub Pages serves the `main` br
 - `build_feed.py`: writes the RSS feed from the entries and GitHub releases; `.github/workflows/feed.yml` runs it every hour
 - `check_devlog.py`: checks that devlog pages, list and feed agree
 - `manifest.webmanifest`, `icon-*.png`: makes the site installable
-- `sw.js`: service worker, so the site loads offline after one visit
+- `sw.js`: service worker, so the site loads offline after one visit; `node check_sw.mjs` tests it
 - `404.html`: not-found page, also shown offline for pages never opened
 
 A new file that the page loads goes into the precache list in `sw.js`; `python3 check_pwa.py` tells you if one is missing.

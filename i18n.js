@@ -65,3 +65,6 @@ const tr = (en, de) => (LANG === 'de' ? de : en);
     });
   }
 })();
+
+// offline support: registered here because every page of the site loads this file
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

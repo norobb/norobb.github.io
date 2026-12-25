@@ -1,2 +1,2 @@
 include: [".well-known"]
-exclude: ["check_i18n.py", "check_devlog.py", "check_pwa.py", "check_github.mjs", "check_a11y.mjs", "check_sw.mjs", "build_feed.py"]
+exclude: ["check_i18n.py", "check_devlog.py", "check_pwa.py", "check_facts.py", "check_github.mjs", "check_a11y.mjs", "check_sw.mjs", "build_feed.py"]

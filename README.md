@@ -20,6 +20,7 @@ Plain HTML, CSS and JavaScript, no build step. GitHub Pages serves the `main` br
 - `devlog.js`: adds the newest releases to the devlog list
 - `build_feed.py`: writes the RSS feed from the entries and GitHub releases; `.github/workflows/feed.yml` runs it every hour
 - `check_devlog.py`: checks that devlog pages, list and feed agree
+- `check_facts.py`: checks that the baked-in version numbers are not older than the releases in the RSS feed
 - `manifest.webmanifest`, `icon-*.png`: makes the site installable
 - `sw.js`: service worker, so the site loads offline after one visit; `node check_sw.mjs` tests it
 - `404.html`: not-found page, also shown offline for pages never opened

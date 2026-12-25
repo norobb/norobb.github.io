@@ -1,6 +1,6 @@
 // Checks sw.js with a fake cache and network. Run: node check_sw.mjs
 import assert from 'node:assert';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 const origin = 'https://example.test';
 const read = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
@@ -51,5 +51,12 @@ await see('/now/', 'v6');
 const moved = await visit('/now?lang=de');
 assert.equal(moved.status, 302);
 assert.equal(moved.headers.get('location'), `${origin}/now/?lang=de`);
+
+// every page loads the script that registers the worker
+assert(read('i18n.js').includes("register('/sw.js')"), 'i18n.js does not register the worker');
+const devlog = readdirSync(new URL('devlog/', import.meta.url)).filter((f) => f.endsWith('.html'));
+for (const page of ['index.html', '404.html', 'now/index.html', ...devlog.map((f) => `devlog/${f}`)]) {
+  assert(/<script src="[./]*i18n\.js">/.test(read(page)), `${page} does not load i18n.js`);
+}
 
 console.log('sw ok');

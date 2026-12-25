@@ -5,8 +5,15 @@
     <link>https://norobb.github.io/devlog/</link>
     <description>Short notes on what changes on norobb’s site and in the projects on it.</description>
     <language>en</language>
-    <lastBuildDate>Fri, 25 Dec 2026 13:04:27 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 21:19:54 +0000</lastBuildDate>
     <atom:link href="https://norobb.github.io/devlog/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Outify 2.4.7.2</title>
+      <link>https://github.com/norobb/Outify/releases/tag/2.4.7.2-norobb</link>
+      <guid>https://github.com/norobb/Outify/releases/tag/2.4.7.2-norobb</guid>
+      <pubDate>Fri, 25 Dec 2026 21:19:54 +0000</pubDate>
+      <description>Web-API-Gerätesteuerung für Connect-Geräte (z. B. Alexa) über separates OAuth-Login Warteschlange komplett leeren Freundliche Meldung bei abgelehntem Connect-Transfer</description>
+    </item>
     <item>
       <title>Outify 2.4.7.1</title>
       <link>https://github.com/norobb/Outify/releases/tag/2.4.7.1-norobb</link>
@@ -41,13 +48,6 @@
       <guid>https://norobb.github.io/devlog/2026-12-23-outify-2-4.html</guid>
       <pubDate>Wed, 23 Dec 2026 12:00:00 +0100</pubDate>
       <description>Outify now updates itself, opens Spotify links, handles audio dramas and searches faster.</description>
-    </item>
-    <item>
-      <title>Outify 2.4.4</title>
-      <link>https://github.com/norobb/Outify/releases/tag/2.4.4-norobb</link>
-      <guid>https://github.com/norobb/Outify/releases/tag/2.4.4-norobb</guid>
-      <pubDate>Wed, 23 Dec 2026 07:43:14 +0000</pubDate>
-      <description>Spotify links open in Outify: songs, albums, artists, playlists, podcasts, profiles, search and spotify.link short links, also when the app is closed. Allow it once under Settings → Misc → "Open Spotify links in Outify". Pages Outify does not know open in the browser. Offline: liked songs and the library show without a connection, and the app reconnects by itself after losing the network. When Android blocks the network for Outify, downloads play right away. Songs that are not downloaded can be added to the queue while a download plays.</description>
     </item>
     <item>
       <title>Untis Neo, now to poke at</title>

@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.norobb.longcut",
+      "sha256_cert_fingerprints": ["88:96:D8:E5:0A:6B:6E:3C:BE:5A:8D:2E:CD:ED:34:C7:99:70:14:85:6E:68:82:74:9F:20:C5:99:B5:20:21:86"]
+    }
+  }
+]

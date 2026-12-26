@@ -60,7 +60,7 @@ self.addEventListener('fetch', (e) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   // Longcut's map data and core are large and live under its own page: let them stream past, so the progress bar is true
-  if (/^\/longcut\/.*\.(bin|wasm|pmtiles)$/.test(url.pathname)) return;
+  if (/^\/longcut\/.*\.(bin|gz|wasm|pmtiles)$/.test(url.pathname)) return;
   if (CDN_HOSTS.includes(url.hostname)) {
     // fetched by URL so the response is CORS, not opaque, and can be stored
     e.respondWith(caches.match(request.url, { ignoreVary: true }).then((hit) => hit || grab(request.url)));

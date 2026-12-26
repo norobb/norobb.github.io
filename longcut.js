@@ -25,11 +25,11 @@ const mins = (s) => `${num(Math.max(1, Math.round(s / 60)))} min`;
 
 /* ---------- the button only promises an APK once a release has one ---------- */
 ghReleases('longcut').then((list) => {
-  const rel = list.find((r) => r.assets?.some((a) => a.name.endsWith('.apk')));
+  const rel = list.find((r) => !r.prerelease && r.assets?.some((a) => a.name.endsWith('.apk')));
   if (!rel) return;
   const get = $('#lc-get');
   get.textContent = tr('Get the APK', 'APK holen');
-  get.href = rel === list[0] ? 'https://github.com/norobb/longcut/releases/latest' : rel.html_url;
+  get.href = rel.html_url;
   $('#lc-src').hidden = false;
   $('#lc-version').textContent = `${tr('Latest release', 'Neueste Version')} ${ghVersion(rel)} ·`;
 }).catch(() => {});

@@ -1,5 +1,5 @@
 /* Longcut: a small Manhattan map with draggable ends and a fingerpost, plus a zoom out to the Milky Way.
-   main.js and github.js run first and provide $, $$, reduced, clamp, lerp, ghReleases, ghVersion */
+   main.js and github.js run first and provide $, $$, reduced, clamp, lerp, lenis, egg, ghReleases, ghVersion */
 (() => {
 const sec = $('#longcut');
 const APP = '/longcut/'; // the app's own page, a GitHub Pages project on the same origin
@@ -197,6 +197,7 @@ function swing() {
 }
 let swung = false;
 function show(routes, { refit = true, fanfare = false } = {}) {
+  stopRace();
   st.routes = routes;
   st.stale = false;
   sign();
@@ -204,12 +205,153 @@ function show(routes, { refit = true, fanfare = false } = {}) {
   animate(refit ? fit() : view, fanfare);
 }
 function choose(kind) {
+  stopRace();
   if (kind === st.kind) return;
   st.kind = kind;
   sign();
   animate(view, true);
 }
 plates.forEach((p) => p.addEventListener('click', () => choose(p.dataset.kind)));
+
+/* ---------- the race: the map tips over like a pop-up card and all three ways set off together ---------- */
+const over = $('#lc-over'), og = over.getContext('2d'), raceBtn = $('#lc-race');
+let race = 0;
+// real places and heights in metres; outline: [part of the height, half the width in metres]
+const TOWERS = [
+  ['Empire State', 40.7484, -73.9857, 443, [[0, 55], [0.16, 55], [0.16, 34], [0.72, 34], [0.72, 22], [0.84, 22], [0.86, 6], [1, 1]]],
+  ['Chrysler', 40.7516, -73.9755, 319, [[0, 30], [0.25, 30], [0.25, 17], [0.72, 17], [0.82, 11], [0.9, 4], [1, 0]]],
+  ['432 Park', 40.7616, -73.9718, 426, [[0, 14], [1, 14]]],
+  ['Central Park Tower', 40.7664, -73.981, 472, [[0, 18], [0.6, 18], [0.6, 14], [1, 14]]],
+  ['One WTC', 40.713, -74.0132, 541, [[0, 31], [0.77, 22], [0.77, 3], [1, 1]]],
+  ['', 40.7489, -73.968, 154, [[0, 44], [1, 44]]], // UN headquarters
+  ['', 40.7411, -73.9897, 87, [[0, 14], [1, 14]]], // Flatiron
+];
+const spring = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.exp(-6 * t) * Math.cos(9 * t));
+const ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+
+function stopRace() {
+  if (!race) return;
+  cancelAnimationFrame(race);
+  race = 0;
+  box.classList.remove('is-race');
+  canvas.style.transform = '';
+  og.clearRect(0, 0, over.width, over.height);
+  raceBtn.textContent = tr('Start a race', 'Wettrennen starten');
+  sign();
+}
+function raceResult() {
+  const direct = pick('direct'), scenic = pick('scenic'), why = scenic.why.find((x) => WHY[x.k]);
+  if (scenic === direct) return tr('Only one way today, so everybody wins.', 'Heute gibt es nur einen Weg, also gewinnen alle.');
+  const late = mins(scenic.dur_s - direct.dur_s);
+  return tr(`Direct was there first. Scenic came ${late} later${why ? `, but got ${dist(why.m)} ${WHY[why.k]}` : ''}.`,
+    `Direkt war zuerst da. Schönste kam ${late} später${why ? `, hatte dafür aber ${dist(why.m)} ${WHY[why.k]}` : ''}.`);
+}
+function startRace() {
+  if (!map || st.stale || !st.routes.length) return;
+  if (reduced) { facts.textContent = raceResult(); return; }
+  cancelAnimationFrame(anim);
+  view = fit(); st.drawn = 1; draw(); placePins();
+  const [w, h] = size, r = canvas.width / w;
+  box.classList.add('is-race');
+  raceBtn.textContent = tr('Stop the race', 'Rennen abbrechen');
+  facts.textContent = '';
+
+  const runners = st.routes.map((route) => {
+    const pts = route.line.map((p) => toScreen(world(p))), far = [0];
+    for (let i = 1; i < pts.length; i++) far.push(far[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    return { route, pts, far, i: 0, there: false };
+  });
+  const slowest = Math.max(...st.routes.map((x) => x.dur_s)), RUN = 11, IN = 1.8, OUT = IN + RUN + 1.6;
+  const [sx, sy] = runners[0].pts[0];
+  // a tree wherever the painted map is park green
+  const px = ink.getImageData(0, 0, paper.width, paper.height).data, things = [];
+  for (let y = 9; y < h; y += 17) for (let x = 9; x < w; x += 17) {
+    const tx = clamp(x + Math.sin(x * 7 + y * 3) * 7, 0, w - 1), ty = clamp(y + Math.cos(x * 5 + y * 11) * 7, 0, h - 1);
+    const at = (Math.round(ty * r) * paper.width + Math.round(tx * r)) * 4;
+    if (px[at] === 201 && px[at + 1] === 220 && px[at + 2] === 189) things.push({ x: tx, y: ty, size: 11 + (x * y) % 6 });
+  }
+  for (const [label, lat, lon, tall, shape] of TOWERS) {
+    const [x, y] = toScreen(world([lat, lon]));
+    if (x > 0 && x < w && y > 0 && y < h) things.push({ x, y, label, tall, shape });
+  }
+  const m = view.k / 1.11; // px per metre: the towers are as tall as they really are
+  const start = performance.now();
+
+  function thing(t, s, up) {
+    og.lineWidth = 1.5; og.strokeStyle = INK;
+    if (!t.shape) {
+      const a = t.size * s * up;
+      og.fillStyle = POST; og.fillRect(-1, -a * 0.5, 2, a * 0.5);
+      og.fillStyle = '#5E9A5B'; og.beginPath(); og.arc(0, -a * 0.85, a * 0.5, 0, 7); og.fill();
+      og.fillStyle = '#86BD78'; og.beginPath(); og.arc(-a * 0.12, -a * 0.97, a * 0.28, 0, 7); og.fill();
+      return;
+    }
+    const H = t.tall * m * s * up, side = (f) => t.shape.map(([part, half]) => [f * Math.max(half * m * s, part < 0.8 ? 2.5 : 0.5), -part * H]);
+    og.beginPath();
+    [...side(-1), ...side(1).reverse()].forEach((p) => og.lineTo(...p));
+    og.closePath();
+    og.fillStyle = '#F7F4EA'; og.fill(); og.stroke();
+    og.save(); og.clip(); og.fillStyle = 'rgba(21, 24, 26, 0.16)'; og.fillRect(0, -H, 99, H); og.restore();
+    if (t.label && up > 0.9) {
+      og.font = '700 12px "National Park", sans-serif'; og.textAlign = 'center'; og.lineJoin = 'round';
+      og.strokeStyle = GROUND; og.lineWidth = 4; og.strokeText(t.label, 0, -H - 6);
+      og.fillStyle = INK; og.fillText(t.label, 0, -H - 6);
+    }
+  }
+  // the same blaze shapes as on the plates: diamond, two bars, one bar
+  function runner({ route, there }, s, hop) {
+    const mine = route === pick(st.kind);
+    og.fillStyle = 'rgba(21, 24, 26, 0.25)'; og.beginPath(); og.ellipse(0, 0, 8 * s, 3 * s, 0, 0, 7); og.fill();
+    og.translate(0, -hop); og.scale(s, s);
+    og.fillStyle = INK; og.fillRect(-1.5, -20, 3, 20);
+    og.fillStyle = mine || there ? BLAZE : '#FFF'; og.strokeStyle = INK; og.lineWidth = 2;
+    og.beginPath(); og.roundRect(-12, -42, 24, 24, 5); og.fill(); og.stroke();
+    og.translate(0, -30); og.fillStyle = INK;
+    if (route.kind === 'scenic') { og.rotate(Math.PI / 4); og.fillRect(-5, -5, 10, 10); }
+    else if (route.kind === 'balanced') { og.fillRect(-6, -7, 4, 14); og.fillRect(2, -7, 4, 14); }
+    else og.fillRect(-2.5, -7, 5, 14);
+  }
+
+  race = requestAnimationFrame(function step(now) {
+    const t = Math.max(0, now - start) / 1000;
+    if (t > OUT + 0.9) { stopRace(); facts.textContent = raceResult(); return; }
+    race = requestAnimationFrame(step);
+    const tip = ease(t / 1.4) * (1 - ease((t - OUT) / 0.9));
+    const transform = `perspective(${w * 1.7}px) translateY(${h * 0.07 * tip}px) rotateX(${54 * tip}deg) rotateZ(${lerp(-24, 22, ease(t / OUT)) * tip}deg)`;
+    canvas.style.transform = transform;
+    const plane = new DOMMatrix(transform);
+    // where a point of the flat map is on screen now, and how near
+    const project = (x, y) => { const p = plane.transformPoint(new DOMPoint(x - w / 2, y - h / 2)); return [w / 2 + p.x / p.w, h / 2 + p.y / p.w, 1 / p.w]; };
+
+    const clock = clamp((t - IN) / RUN) * slowest, list = [];
+    for (const x of things) {
+      const up = spring((t - 0.5 - Math.hypot(x.x - sx, x.y - sy) / w) / 1.1) * (1 - ease((t - OUT) / 0.5));
+      if (up > 0.02) { const [a, b, s] = project(x.x, x.y); list.push([b, a, () => thing(x, s, up)]); }
+    }
+    for (const x of runners) {
+      const { pts, far, route } = x, part = clamp(clock / route.dur_s), d = part * far.at(-1);
+      while (x.i < pts.length - 2 && far[x.i + 1] < d) x.i++;
+      const u = clamp((d - far[x.i]) / (far[x.i + 1] - far[x.i] || 1));
+      const [a, b, s] = project(lerp(pts[x.i][0], pts[x.i + 1][0], u), lerp(pts[x.i][1], pts[x.i + 1][1], u));
+      if (part === 1 && !x.there) {
+        x.there = true;
+        plates.find((p) => p.dataset.kind === route.kind).animate([{ rotate: '0deg' }, { rotate: '-4deg' }, { rotate: '3deg' }, { rotate: '0deg' }], { duration: 500 });
+      }
+      // side by side, and in front of every tree and tower: the ways share many streets
+      const line = (KINDS.indexOf(route.kind) - 1) * 27 * s;
+      list.push([b + 1e4, a + line, () => runner(x, s * tip, part > 0 && part < 1 ? Math.abs(Math.sin(t * 9 + KINDS.indexOf(route.kind))) * 5 : 0)]);
+    }
+    og.setTransform(r, 0, 0, r, 0, 0);
+    og.clearRect(0, 0, w, h);
+    list.sort((a, b) => a[0] - b[0]);
+    for (const [y, x, paint] of list) { og.save(); og.translate(x, y % 1e4); paint(); og.restore(); }
+    og.globalAlpha = tip;
+    og.fillStyle = INK; og.font = '800 30px "National Park", sans-serif'; og.textAlign = 'left';
+    og.fillText(mins(clock), 16, 38);
+    og.globalAlpha = 1;
+  });
+}
+raceBtn.addEventListener('click', () => (race ? stopRace() : startRace()));
 
 /* ---------- router ---------- */
 let worker = null, ready = false, failed = false, busy = false, again = false, request = 0, dragging = false, unreachable = false, complaint = false;
@@ -277,6 +419,7 @@ function update() {
 const here = (e) => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 function move(end, at) {
   if (!map || failed || unreachable) return;
+  stopRace();
   st[end] = at;
   cancelAnimationFrame(anim);
   st.drawn = 1;
@@ -320,7 +463,7 @@ for (const end of ['from', 'to']) {
     wait = setTimeout(() => { dragging = false; if (!st.stale) animate(fit(), false); }, 500);
   });
 }
-canvas.addEventListener('click', (e) => move('to', geo(toWorld(here(e)))));
+canvas.addEventListener('click', (e) => (race ? stopRace() : move('to', geo(toWorld(here(e))))));
 $('#lc-reset').addEventListener('click', () => {
   if (!map) return;
   st.from = st.home.from; st.to = st.home.to;
@@ -367,9 +510,9 @@ function resize() {
   if (!w || !h) return;
   const r = Math.min(devicePixelRatio, 2);
   size = [w, h];
-  canvas.width = Math.round(w * r); canvas.height = Math.round(h * r);
+  canvas.width = over.width = Math.round(w * r); canvas.height = over.height = Math.round(h * r);
 }
-new ResizeObserver(() => { resize(); if (presets) { view = fit(); draw(); placePins(); } }).observe(box);
+new ResizeObserver(() => { stopRace(); resize(); if (presets) { view = fit(); draw(); placePins(); } }).observe(box);
 
 let started = null;
 const near = new IntersectionObserver(([e]) => {
@@ -396,10 +539,10 @@ seen.observe(box);
 const zoom = (() => {
   const sky = $('#lc-sky'), g = sky.getContext('2d');
   const slider = $('#lc-zoom'), label = $('#lc-scale'), stops = $$('[data-stop]', sec);
-  const E = [3.7, 7.5, 9.1, 13.1, 21.15]; // log10 of the metres across the view at each stop
+  const E = [3.7, 7.5, 9.1, 13.1, 21.15, 22.75, 27.2]; // log10 of the metres across the view at each stop; the last two only on the trip
   const LY = 9.4607e15, AU = 1.496e11, EARTH = 6.371e6;
   const PLANETS = [['', 0.387, 2.1], ['', 0.723, 4.4], [tr('Earth', 'Erde'), 1, 0], ['Mars', 1.524, 1.2], ['Jupiter', 5.203, 3.6], ['Saturn', 9.537, 5.4], ['Uranus', 19.19, 0.8], [tr('Neptune', 'Neptun'), 30.07, 2.7]];
-  let pos = 0, raf = 0, w = 640, h = 400;
+  let pos = 0, raf = 0, w = 640, h = 400, trip = null, warp = 0;
 
   let seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -419,7 +562,24 @@ const zoom = (() => {
       c.fillRect(Math.cos(a) * r, Math.sin(a) * r, 1 + rnd() * 2, 1 + rnd() * 2);
     }
   }
-  const metres = (p) => { const i = Math.min(3, Math.floor(p)); return 10 ** lerp(E[i], E[i + 1], p - i); };
+  const web = document.createElement('canvas'); // galaxies strung along threads; painted when the trip starts
+  function paintWeb() {
+    if (web.width === 2048) return;
+    web.width = web.height = 2048;
+    const c = web.getContext('2d');
+    c.scale(2, 2);
+    c.beginPath(); c.arc(512, 512, 500, 0, 7); c.clip();
+    const knots = Array.from({ length: 420 }, () => [rnd() * 1024, rnd() * 1024]);
+    for (const [x, y] of knots) {
+      const near = [...knots].sort((a, b) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(b[0] - x, b[1] - y)).slice(1, 4);
+      for (const [nx, ny] of near) for (let i = 0; i < 45; i++) {
+        const t = rnd(), wide = 3 + 26 * Math.abs(t - 0.5) ** 2 * 4;
+        c.fillStyle = `rgba(${rnd() < 0.2 ? '255, 214, 110' : '200, 212, 255'}, ${0.4 + rnd() * 0.6})`;
+        c.fillRect(lerp(x, nx, t) + (rnd() - 0.5) * wide, lerp(y, ny, t) + (rnd() - 0.5) * wide, 0.8 + rnd() * 1.2, 0.8 + rnd() * 1.2);
+      }
+    }
+  }
+  const metres = (p) => { const i = Math.min(E.length - 2, Math.floor(p)); return 10 ** lerp(E[i], E[i + 1], p - i); };
   const smooth = (v, a, b) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
   const nice = (m) => {
     const [v, unit] = m >= 0.1 * LY ? [m / LY, tr('light years', 'Lichtjahre')] : [m / 1000, 'km'];
@@ -478,9 +638,20 @@ const zoom = (() => {
       g.drawImage(galaxy, gx - R * 1.024, gy - R * 1.024, R * 2.048, R * 2.048);
       g.globalAlpha = 1;
       const [x, y] = at(...sun);
+      if (e > 21.5) {
+        const far = 2.5e6 * LY * ppm, ax = gx + far * 0.8, ay = gy - far * 0.6, size = Math.max(R * 2.2, 44); // drawn larger than true, or nobody would see it
+        g.save(); g.globalAlpha = smooth(e, 21.5, 22.2) * (1 - smooth(e, 23.3, 23.9)); g.translate(ax, ay); g.rotate(-0.6); g.scale(1, 0.4);
+        for (const part of [0.6, 0.4, 0.2]) disc(0, 0, size * part, 'rgba(255, 243, 196, 0.3)');
+        g.drawImage(galaxy, -size, -size, size * 2, size * 2); g.restore();
+        if (e > 22.3 && e < 23.6) name('Andromeda', ax, ay + size * 0.7 + 20);
+        const edge = 46.5e9 * LY * ppm;
+        g.globalAlpha = smooth(e, 24.8, 26.2);
+        if (g.globalAlpha) { g.drawImage(web, x - edge * 1.024, y - edge * 1.024, edge * 2.048, edge * 2.048); ring(x, y, edge, BLAZE); }
+        g.globalAlpha = 1;
+      }
       g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillStyle = BLAZE; g.fillRect(-5, -5, 10, 10); g.restore();
       name(tr('You are here', 'Du bist hier'), x, y - 14);
-      if (e > 20.6) name(tr('Milky Way', 'Milchstraße'), gx, gy + R + 24);
+      if (e > 20.6 && e < 22) name(tr('Milky Way', 'Milchstraße'), gx, gy + R + 24);
     } else if (e > 13.9) name(tr('A lot of nothing', 'Sehr viel Nichts'), cx, cy + h * 0.3);
 
     if (e > 10 && e < 15) {
@@ -533,15 +704,26 @@ const zoom = (() => {
       g.fillStyle = INK; g.font = '700 15px "National Park", sans-serif'; g.textAlign = 'center'; g.fillText('New York', ex, ey - 14);
     }
 
+    if (warp) {
+      g.strokeStyle = '#FFF3C4'; g.lineWidth = 2; g.lineCap = 'round';
+      const reach = Math.hypot(w, h) / 2;
+      for (const [a, b, s] of stars) {
+        const from = ((b + 40 - pos * (2 + s)) % 1) * reach, long = warp * (30 + from * 0.5), cos = Math.cos(a * 6.283), sin = Math.sin(a * 6.283);
+        g.globalAlpha = warp * Math.min(1, from / 120);
+        g.beginPath(); g.moveTo(cx + cos * from, cy + sin * from); g.lineTo(cx + cos * (from + long), cy + sin * (from + long)); g.stroke();
+      }
+      g.globalAlpha = 1;
+    }
+
     const text = tr(`This view is ${nice(m)} across.`, `Diese Ansicht ist ${nice(m)} breit.`);
     label.textContent = text;
     slider.value = Math.round(pos * 100);
-    slider.setAttribute('aria-valuetext', `${stops[Math.round(pos)].textContent}. ${text}`);
+    slider.setAttribute('aria-valuetext', `${stops[Math.min(4, Math.round(pos))].textContent}. ${text}`);
     stops.forEach((b, i) => b.setAttribute('aria-pressed', String(Math.abs(pos - i) < 0.01)));
   }
   const redraw = () => { raf ||= requestAnimationFrame(render); };
   let flight = 0;
-  function set(p) { cancelAnimationFrame(flight); pos = clamp(p, 0, 4); redraw(); }
+  function set(p) { if (trip) return; cancelAnimationFrame(flight); pos = clamp(p, 0, 4); redraw(); }
   function fly(to) {
     cancelAnimationFrame(flight);
     if (reduced) return set(to);
@@ -591,21 +773,98 @@ const zoom = (() => {
   paintGalaxy();
   // street level shows the way picked above, so repaint when it comes into view
   new IntersectionObserver(([e]) => { if (e.isIntersecting) redraw(); }).observe(sky);
-  return { redraw, fly };
+
+  /* the trip: the same picture in a full-screen dialog, out to the edge of the universe and home again */
+  const LEGS = [ // stop, seconds to get there, seconds to stay, caption
+    [0, 0, 2.6, tr('Just round the corner, you said.', 'Nur kurz um die Ecke, hast du gesagt.')],
+    [1, 3, 1.2, tr('Last bakery for a while.', 'Das war für länger der letzte Bäcker.')],
+    [2, 2, 1.6, tr('Left at the Moon.', 'Am Mond links abbiegen.')],
+    [3, 3, 1.6, tr('Straight on past Neptune. No speed limit.', 'Hinter Neptun immer geradeaus. Kein Tempolimit.')],
+    [4, 5, 1.6, tr('The Milky Way. The signs stop here.', 'Die Milchstraße. Ab hier ist nichts mehr ausgeschildert.')],
+    [5, 3, 1.8, tr('Andromeda. We wave at the neighbours.', 'Andromeda. Wir winken den Nachbarn.')],
+    [6, 5, 3.2, tr('The edge of everything we can see. Please make a U-turn.', 'Der Rand von allem, was wir sehen können. Bitte wenden.')],
+    [0, 4.5, 1, tr('Recalculating…', 'Route wird neu berechnet…')],
+  ];
+  const plate = (kind, title, big, small) => `<div class="lc__plate"${kind === 'scenic' ? ' aria-pressed="true"' : ''}><span class="lc__face"><b><i class="lc__blaze lc__blaze--${kind}" aria-hidden="true"></i>${title}</b><strong>${big}</strong><small>${small}</small></span></div>`;
+  function travel() {
+    const home = sky.parentElement, dialog = document.createElement('dialog');
+    dialog.className = 'lc__trip';
+    dialog.setAttribute('aria-label', tr('The really long way', 'Der ganz große Umweg'));
+    dialog.innerHTML = `<p class="lc__say" aria-live="polite"></p><p class="lc__hint">${tr('Hold to walk faster', 'Gedrückt halten: schneller laufen')}</p>
+      <button type="button" class="egg__x" aria-label="${tr('Close', 'Schließen')}">×</button>
+      <div class="lc__end" hidden><div class="lc__post">
+        ${plate('scenic', NAME.scenic, tr('93 billion light years', '93 Milliarden Lichtjahre'), tr('on foot about 20 quintillion years, without breaks', 'zu Fuß etwa 20 Trillionen Jahre, ohne Pausen'))}
+        ${plate('balanced', NAME.balanced, num(768800) + ' km', tr('to the Moon and back', 'zum Mond und zurück'))}
+        ${plate('direct', NAME.direct, '0 m', tr('you were already there', 'du warst schon da'))}
+      </div><div class="actions"><button type="button" class="btn btn--ink" data-end="again">${tr('Walk it again', 'Noch mal laufen')}</button><button type="button" class="btn btn--ink" data-end="close">${tr('Back to the page', 'Zurück zur Seite')}</button></div></div>`;
+    sec.append(dialog);
+    cancelAnimationFrame(flight);
+    paintWeb();
+    dialog.prepend(sky, label);
+    const caption = $('.lc__say', dialog), end = $('.lc__end', dialog), hint = $('.lc__hint', dialog);
+    let held = false, leg = 0, t = 0, from = 0, last = 0;
+    const begin = () => {
+      leg = t = from = pos = last = 0;
+      end.hidden = true; hint.hidden = false;
+      caption.textContent = LEGS[0][3];
+      sky.focus({ preventScroll: true });
+      trip = requestAnimationFrame(step);
+    };
+    function step(now) {
+      t += last ? Math.min(0.1, (now - last) / 1000) * (held ? 3 : 1) : 0;
+      last = now;
+      const [to, go, stay] = LEGS[leg], u = go && !reduced ? clamp(t / go) : 1, back = to < from;
+      pos = lerp(from, to, u * u * (3 - 2 * u));
+      warp = back && u < 1 ? Math.sin(u * Math.PI) : 0;
+      render();
+      if (t >= go + stay) {
+        from = to; t = 0; leg++;
+        if (leg === LEGS.length) {
+          caption.textContent = ''; hint.hidden = true; end.hidden = false;
+          $('button', end).focus({ preventScroll: true });
+          return;
+        }
+        caption.textContent = LEGS[leg][3];
+      }
+      trip = requestAnimationFrame(step);
+    }
+    sky.style.touchAction = 'none';
+    const hold = (e) => { held = e.type === 'pointerdown'; };
+    for (const type of ['pointerdown', 'pointerup', 'pointercancel']) dialog.addEventListener(type, hold);
+    const space = (e) => { if (e.key === ' ' && e.target === sky) { e.preventDefault(); held = e.type === 'keydown'; } };
+    dialog.addEventListener('keydown', space);
+    dialog.addEventListener('keyup', space);
+    $('.egg__x', dialog).addEventListener('click', () => dialog.close());
+    $('[data-end="close"]', dialog).addEventListener('click', () => dialog.close());
+    $('[data-end="again"]', dialog).addEventListener('click', begin);
+    dialog.addEventListener('close', () => {
+      cancelAnimationFrame(trip);
+      trip = null; warp = 0;
+      sky.style.touchAction = '';
+      home.append(sky, label);
+      dialog.remove();
+      lenis?.start();
+      set(0);
+      egg('umweg'); // counted now, so the counter is not hidden behind the dialog
+    });
+    lenis?.stop();
+    dialog.showModal();
+    begin();
+  }
+  return { redraw, travel };
 })();
 
-/* ---------- easter egg: the sign at the end of the GitHub profile leads here, and on to the Milky Way ---------- */
+/* ---------- easter egg: the sign at the end of the GitHub profile leads here, and on to the edge of the universe ---------- */
 const link = new URL(location.href);
 if (link.searchParams.get('egg') === 'umweg') {
   link.searchParams.delete('egg');
   history.replaceState(history.state, '', link);
-  egg('umweg');
   const sky = $('.lc__sky', sec);
   sky.scrollIntoView({ block: 'center' });
   const arrive = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     arrive.disconnect();
-    setTimeout(() => zoom.fly(4), 1200);
+    setTimeout(() => (started ?? Promise.resolve()).then(zoom.travel), 900);
   }, { threshold: 0.5 });
   arrive.observe(sky);
 }

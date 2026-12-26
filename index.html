@@ -107,6 +107,7 @@
         <div class="lc__board">
           <div class="lc__map" id="lc-map">
             <canvas id="lc-canvas" role="img" aria-label="Map of Manhattan with the chosen way between start and destination" data-de-aria-label="Karte von Manhattan mit dem gewählten Weg zwischen Start und Ziel"></canvas>
+            <canvas class="lc__over" id="lc-over" aria-hidden="true"></canvas>
             <button class="lc__pin lc__pin--from" type="button" id="lc-from" aria-label="Start. Drag it, or move it with the arrow keys." data-de-aria-label="Start. Zieh ihn, oder schieb ihn mit den Pfeiltasten." hidden></button>
             <button class="lc__pin lc__pin--to" type="button" id="lc-to" aria-label="Destination. Drag it, or move it with the arrow keys." data-de-aria-label="Ziel. Zieh es, oder schieb es mit den Pfeiltasten." hidden></button>
             <p class="lc__osm"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p>
@@ -117,6 +118,7 @@
               <button class="tab" type="button" data-mode="bike" aria-pressed="false" data-de="Rad">Bike</button>
               <button class="tab" type="button" data-mode="car" aria-pressed="false" data-de="Auto">Car</button>
             </div>
+            <button class="tab lc__race" type="button" id="lc-race" data-de="Wettrennen starten">Start a race</button>
             <button class="tab" type="button" id="lc-reset" data-de="Nadeln zurück">Reset pins</button>
           </div>
           <div class="lc__engine">

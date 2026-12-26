@@ -178,6 +178,34 @@ try {
     assert.ok(r.title > r.nav, `the trail covers the heading (${JSON.stringify(r)})`);
   });
 
+  await check('J: Longcut race: starts, stops cleanly, and with reduced motion only tells the result', async () => {
+    const go = `document.querySelector('#longcut').scrollIntoView(); document.querySelector('#lc-from').hidden`;
+    const race = `document.querySelector('#lc-race').click()`, on = `document.querySelector('#lc-map').classList.contains('is-race')`;
+    for (const reduce of [false, true]) {
+      await open('index.html?lang=en', { reduce });
+      assert.ok(await until(`!(() => { ${go.replace('; document', '; return document')} })()`), 'the map did not load');
+      await ev(race);
+      assert.equal(await ev(on), !reduce);
+      if (reduce) assert.match(await ev(`document.querySelector('#lc-facts').textContent`), /Direct was there first/);
+      else {
+        await sleep(600);
+        assert.match(await ev(`document.querySelector('#lc-canvas').style.transform`), /rotateX/);
+        await ev(`document.querySelector('[data-kind="direct"]').click()`);
+        assert.equal(await ev(`${on} || document.querySelector('#lc-canvas').style.transform !== ''`), false, 'the race did not stop');
+      }
+    }
+  });
+
+  await check('K: the long trip opens as a dialog, Escape puts everything back and counts the egg', async () => {
+    await open('index.html?egg=umweg', { reduce: true });
+    assert.ok(await until(`!!document.querySelector('.lc__trip[open]')`), 'the trip did not start');
+    assert.equal(await ev(`document.activeElement.id`), 'lc-sky');
+    await key('Escape', 27);
+    assert.ok(await until(`!document.querySelector('.lc__trip')`), 'Escape did not close it');
+    assert.equal(await ev(`document.querySelector('#lc-sky').parentElement.className`), 'lc__sky');
+    assert.match(await ev(`localStorage.getItem('norobb-eggs')`), /umweg/);
+  });
+
   await check('H: no CSS @import, images below the fold load lazily', async () => {
     assert.ok(!/@import/.test(read('style.css')), 'style.css uses @import');
     for (const p of [...PAGES, '404.html']) assert.match(read(p), /tokens\.css[^]*base\.css[^]*style\.css/, p);

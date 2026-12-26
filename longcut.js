@@ -591,6 +591,22 @@ const zoom = (() => {
   paintGalaxy();
   // street level shows the way picked above, so repaint when it comes into view
   new IntersectionObserver(([e]) => { if (e.isIntersecting) redraw(); }).observe(sky);
-  return { redraw };
+  return { redraw, fly };
 })();
+
+/* ---------- easter egg: the sign at the end of the GitHub profile leads here, and on to the Milky Way ---------- */
+const link = new URL(location.href);
+if (link.searchParams.get('egg') === 'umweg') {
+  link.searchParams.delete('egg');
+  history.replaceState(history.state, '', link);
+  egg('umweg');
+  const sky = $('.lc__sky', sec);
+  sky.scrollIntoView({ block: 'center' });
+  const arrive = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    arrive.disconnect();
+    setTimeout(() => zoom.fly(4), 1200);
+  }, { threshold: 0.5 });
+  arrive.observe(sky);
+}
 })();

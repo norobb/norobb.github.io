@@ -166,6 +166,18 @@ try {
     assert.deepEqual(r, { pause: [40, 40], out: [], low: 0 });
   });
 
+  await check('I: phone trail: a tap on Outify brings section, marker and label together', async () => {
+    await open('index.html', { width: 390 });
+    await ev(`document.querySelector('.nav-links a[href="#outify"]').click()`);
+    assert.ok(await until(`document.querySelector('.nav-links [aria-current]')?.hash === '#outify'`), 'Outify is not marked');
+    await sleep(1500);
+    const r = await ev(`(() => { const t = document.querySelector('.nav-links'), a = t.querySelector('[aria-current]').getBoundingClientRect();
+      return { off: Math.abs(parseFloat(t.style.getPropertyValue('--x')) - t.scrollLeft - (a.left + a.width / 2)), left: a.left, right: a.right,
+        nav: document.querySelector('.mast-nav').getBoundingClientRect().bottom, title: document.querySelector('#outify-title').getBoundingClientRect().top }; })()`);
+    assert.ok(r.off < 30 && r.left >= 0 && r.right <= 390, `marker or label is off (${JSON.stringify(r)})`);
+    assert.ok(r.title > r.nav, `the trail covers the heading (${JSON.stringify(r)})`);
+  });
+
   await check('H: no CSS @import, images below the fold load lazily', async () => {
     assert.ok(!/@import/.test(read('style.css')), 'style.css uses @import');
     for (const p of [...PAGES, '404.html']) assert.match(read(p), /tokens\.css[^]*base\.css[^]*style\.css/, p);

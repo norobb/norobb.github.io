@@ -19,28 +19,37 @@ const tr = (en, de) => (LANG === 'de' ? de : en);
     }
   }
 
-  // phones: the nav is a band that drifts by itself and can be swiped; a second copy of the links closes the loop
-  const band = document.querySelector('.nav-links');
-  if (band) {
-    const first = band.firstElementChild, here = band.querySelector('[aria-current]');
-    const copies = [...band.children].map((li) => li.cloneNode(true));
-    copies.forEach((li) => { li.className = 'nav-links__copy'; li.ariaHidden = 'true'; li.firstElementChild.tabIndex = -1; });
-    band.append(...copies);
-    if (here) band.scrollLeft = here.offsetLeft - (band.clientWidth - here.offsetWidth) / 2;
-    const drifts = matchMedia('(max-width: 40rem) and (prefers-reduced-motion: no-preference)');
-    let x = band.scrollLeft, last = 0, rest = 1500, held = false; // rest: ms until it drifts again
-    band.addEventListener('pointerdown', () => { held = true; });
-    for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => { if (held) { held = false; rest = 2500; } });
-    requestAnimationFrame(function drift(now) {
-      const dt = Math.min(now - last, 50);
-      last = now;
-      requestAnimationFrame(drift);
-      if (!drifts.matches || scrollY > 200) return;
-      if (Math.abs(band.scrollLeft - x) > 2) { x = band.scrollLeft; rest = 2500; } // swiped, or still gliding
-      if (held || band.matches(':has(:focus-visible)') || (rest -= dt) > 0) return;
-      x = (x + dt * 0.022) % (copies[0].offsetLeft - first.offsetLeft); // 22px a second
-      band.scrollLeft = x;
-    });
+  // phones: the nav is a winding trail (style.css), and a marker walks it as you scroll: one stop per section
+  const trail = document.querySelector('.nav-links');
+  if (trail) {
+    const phone = matchMedia('(max-width: 40rem)');
+    const links = [...trail.querySelectorAll('a')], here = links.findIndex((a) => a.hasAttribute('aria-current'));
+    const stops = links.map((a) => a.getAttribute('href')).filter((h) => h.startsWith('#')).map((h) => document.querySelector(h));
+    let raf = 0;
+    const walk = () => {
+      raf = 0;
+      if (!phone.matches) return;
+      const step = trail.firstElementChild.offsetWidth;
+      let at = here, x = (here + 0.5) * step;
+      if (here < 0) {
+        // where each section starts, from the top of the page to its end; reached once it sits under the trail
+        const y = [0, ...stops.map((el) => el.getBoundingClientRect().top + scrollY - 110), document.documentElement.scrollHeight - innerHeight];
+        while (at + 1 < stops.length && scrollY >= y[at + 2]) at++;
+        const t = Math.min(1, Math.max(0, (scrollY - y[at + 1]) / Math.max(1, y[at + 2] - y[at + 1])));
+        x = at < 0 ? 16 + t * (step / 2 - 16) : (at + 0.5 + t * (at < stops.length - 1 ? 1 : 0.5)) * step;
+        links.forEach((a, i) => { if (i === at) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+      }
+      links.forEach((a, i) => a.classList.toggle('is-passed', here < 0 && i <= at));
+      const bend = Math.floor(x / step), u = x / step - bend;
+      trail.style.setProperty('--x', `${x}px`);
+      trail.style.setProperty('--y', `${(bend % 2 ? 1 : -1) * 28 * u * (1 - u)}px`); // the same curve as the drawn one
+      trail.scrollLeft = x - trail.clientWidth / 2;
+    };
+    const queue = () => { raf ||= requestAnimationFrame(walk); };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    addEventListener('load', queue);
+    walk();
   }
 
   // switching reloads the page; a half-written message rides along

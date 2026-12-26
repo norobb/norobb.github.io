@@ -630,32 +630,34 @@ mark { background: color-mix(in oklab, var(--color-accent) 75%, transparent); co
 .jcard--release li::marker { color: var(--color-accent-3); }
 .jcard__note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
 
-/* ---------- masthead on phones: the links run on a tilted ink band like the marquee: it drifts (i18n.js), swipe sideways, the links are small keys to press ---------- */
-.nav-links__copy { display: none; }
+/* ---------- masthead on phones: a winding trail with a stop per section, dotted where it leaves the page. i18n.js moves the marker (--x, --y) ---------- */
 @media (max-width: 40rem) {
-  .mast-nav { border-bottom: 0; }
-  .mast-nav__inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm); padding-bottom: 0; }
-  .mast-nav nav { grid-column: 1 / -1; grid-row: 2; margin-inline: calc(-1 * var(--gutter) - 4px); rotate: -1deg; background: var(--grain), var(--color-ink); }
-  .nav-links { position: relative; flex-wrap: nowrap; justify-content: flex-start; gap: 0; padding: var(--space-xs) var(--gutter) var(--space-sm); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  html { scroll-padding-top: 80px; }
+  .progress { display: none; } /* the trail shows it */
+  .mast-nav { position: sticky; top: -60px; z-index: var(--z-sticky); background: var(--grain), var(--color-paper); } /* the name scrolls away, the trail stays */
+  .mast-nav__inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 60px auto; align-items: center; gap: 0; padding-block: 0; }
+  .mast-nav nav { grid-column: 1 / -1; grid-row: 2; margin-inline: calc(-1 * var(--gutter)); }
+  .nav-links { --x: 16px; --y: 0px; position: relative; flex-wrap: nowrap; justify-content: flex-start; gap: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
   .nav-links::-webkit-scrollbar { display: none; }
-  .nav-links li { flex: none; display: flex; align-items: center; }
-  .nav-links li:not(:first-child)::before { content: ""; width: 9px; height: 9px; margin-inline: var(--space-sm); border-radius: var(--radius-pill); background: var(--color-accent-3); }
-  .nav-links li:nth-child(odd)::before { border-radius: 2px; rotate: 45deg; background: var(--color-mint); }
-  .nav-links a {
-    --edge: 4px;
-    display: flex; align-items: center; min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-input);
-    font-size: var(--text-md); font-weight: 600; color: var(--color-ink); background: var(--grain), var(--color-card); box-shadow: 0 var(--edge) 0 0 var(--color-kraft);
-    transition: translate var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap);
+  .nav-links::before {
+    content: ""; position: absolute; left: 0; top: 2px; width: 864px; height: 30px;
+    background: linear-gradient(90deg, var(--color-ink) var(--x), var(--color-edge) var(--x));
+    --trail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='864' height='30' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M0 15Q48 1 96 15T192 15T288 15T384 15T480 15T576 15'/%3E%3Cpath d='M576 15Q624 1 672 15T768 15T864 15' stroke-dasharray='1 9'/%3E%3C/svg%3E"); -webkit-mask: var(--trail) no-repeat; mask: var(--trail) no-repeat;
   }
+  .nav-links::after { content: ""; position: absolute; left: -9px; top: 8px; width: 18px; height: 18px; border: 3px solid var(--color-ink); border-radius: 4px; background: var(--color-accent); transform: translate(var(--x), var(--y)) rotate(45deg); pointer-events: none; }
+  .nav-links li { flex: none; width: 96px; }
+  .nav-links a { --bend: -7px; position: relative; display: block; padding: 32px 0 var(--space-xs); text-align: center; line-height: 1.25; color: var(--color-muted); }
+  .nav-links li:nth-child(even) a { --bend: 7px; }
+  .nav-links a::before { content: ""; position: absolute; left: 50%; top: 17px; width: 12px; height: 12px; margin: -6px; border: 3px solid var(--color-edge); border-radius: 50%; background: var(--color-paper); translate: 0 var(--bend); }
+  .nav-links a.is-passed::before { border-color: var(--color-ink); background: var(--color-ink); }
   .nav-links a:hover { color: var(--color-ink); text-decoration: none; }
-  .nav-links a[aria-current="page"] { color: var(--color-accent-ink); text-decoration: none; background: var(--grain), var(--color-accent); box-shadow: 0 var(--edge) 0 0 var(--color-accent-deep); }
-  .nav-links a:active { --edge: 1px; translate: 0 3px; }
-  .nav-links a:focus-visible { outline-color: var(--color-accent); outline-offset: 2px; }
+  .nav-links a[aria-current] { color: var(--color-ink); font-weight: 600; text-decoration: none; }
+  .nav-links a:focus-visible { outline-offset: -3px; }
 }
 
 /* ---------- Longcut: Fingerpost. Yellow plates with pointed ends, a post, blaze marks, National Park (see fonts/OFL-NationalPark.txt) ---------- */
 @font-face { font-family: "National Park"; src: url("fonts/national-park.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
-.lc { --lc-blaze: #FFCB1F; --lc-ink: #15181A; --lc-ground: #EDF0EA; --lc-high: #E0E5DC; --lc-post: #59615B; padding-block: var(--section-gap-s); background: var(--lc-ground); color: var(--lc-ink); font-family: "National Park", var(--font-body); font-size: 1.0625rem; }
+.lc { --lc-blaze: #FFCB1F; --lc-ink: #15181A; --lc-ground: #EDF0EA; --lc-high: #E0E5DC; --lc-post: #59615B; margin-top: -4vw; padding-block: calc(var(--section-gap-s) + 4vw) var(--section-gap-s); background: var(--lc-ground); color: var(--lc-ink); font-family: "National Park", var(--font-body); font-size: 1.0625rem; }
 .lc h2, .lc h3 { font-family: inherit; font-weight: 800; letter-spacing: -0.01em; }
 .lc h2 { font-size: clamp(3rem, 6vw + 0.5rem, 6.5rem); line-height: 1; }
 .lc .lead { margin-top: var(--space-lg); max-width: 50ch; }

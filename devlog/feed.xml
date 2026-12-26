@@ -5,8 +5,29 @@
     <link>https://norobb.github.io/devlog/</link>
     <description>Short notes on what changes on norobb’s site and in the projects on it.</description>
     <language>en</language>
-    <lastBuildDate>Fri, 25 Dec 2026 21:19:54 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 18:40:08 +0000</lastBuildDate>
     <atom:link href="https://norobb.github.io/devlog/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Dayflow 2.2</title>
+      <link>https://github.com/norobb/dayflow-assistant/releases/tag/v2.2</link>
+      <guid>https://github.com/norobb/dayflow-assistant/releases/tag/v2.2</guid>
+      <pubDate>Sat, 26 Dec 2026 18:40:08 +0000</pubDate>
+      <description>Conflict warning: an event that overlaps another event, a device calendar entry or a routine shows a warning before saving and offers the next free time. Routines from text: "every Tuesday at 18:00", "jeden Dienstag 18 Uhr" or "todos los martes a las 18" is saved as a routine. It appears on Today on its days, without an advance reminder or calendar entry. Homescreen widget: complete tasks directly with the circle.</description>
+    </item>
+    <item>
+      <title>Outify 2.4.7.4</title>
+      <link>https://github.com/norobb/Outify/releases/tag/2.4.7.4-norobb</link>
+      <guid>https://github.com/norobb/Outify/releases/tag/2.4.7.4-norobb</guid>
+      <pubDate>Sat, 26 Dec 2026 18:22:03 +0000</pubDate>
+      <description>Alarm: choose the weekdays it rings on, and snooze it for 10 minutes from the notification. Sleep timer: stop at the end of the current song or episode. Recap: the last 20 things you played, with date and time.</description>
+    </item>
+    <item>
+      <title>Outify 2.4.7.3</title>
+      <link>https://github.com/norobb/Outify/releases/tag/2.4.7.3-norobb</link>
+      <guid>https://github.com/norobb/Outify/releases/tag/2.4.7.3-norobb</guid>
+      <pubDate>Sat, 26 Dec 2026 18:08:31 +0000</pubDate>
+      <description>Android Auto: music now starts when nothing is playing yet, for example when the app was closed on the phone. Before, a tap could end in "Could not load your selection". Voice commands, widgets, the quick settings tile and the launcher shortcut wait until Spotify is ready after a cold start instead of losing the command.</description>
+    </item>
     <item>
       <title>Outify 2.4.7.2</title>
       <link>https://github.com/norobb/Outify/releases/tag/2.4.7.2-norobb</link>
@@ -34,20 +55,6 @@
       <guid>https://github.com/norobb/Outify/releases/tag/2.4.7-norobb</guid>
       <pubDate>Thu, 24 Dec 2026 22:39:59 +0000</pubDate>
       <description>Jam: join from the Jam sheet by pasting a link or taking a photo of the QR code. spotify:socialsession links open the join preview, and removing members uses the right session. Friend activity: see what the people you follow listened to. This uses an unofficial Spotify service, which Spotify may refuse or change. Recap: a new "all time" period and your listening habits.</description>
-    </item>
-    <item>
-      <title>Outify 2.4.6</title>
-      <link>https://github.com/norobb/Outify/releases/tag/2.4.6-norobb</link>
-      <guid>https://github.com/norobb/Outify/releases/tag/2.4.6-norobb</guid>
-      <pubDate>Thu, 24 Dec 2026 20:36:19 +0000</pubDate>
-      <description>Equalizer: presets and a slider for each band, for the music Outify plays on this phone. Settings → Playback. Alarm: wake up to a playlist or your liked songs, with slowly rising volume. Settings → Alarm. Android asks once to allow alarms and reminders. Scrobbling: send what you hear on this phone to ListenBrainz with your own token. Off until you connect it under Settings → Misc → Scrobbling.</description>
-    </item>
-    <item>
-      <title>Outify 2.4.5</title>
-      <link>https://github.com/norobb/Outify/releases/tag/2.4.5-norobb</link>
-      <guid>https://github.com/norobb/Outify/releases/tag/2.4.5-norobb</guid>
-      <pubDate>Thu, 24 Dec 2026 19:37:01 +0000</pubDate>
-      <description>Player: the shuffle, repeat and favorite buttons have a normal size and matching icons, the play button is no longer distorted, and the skip icons are the same size. Queue: shuffle is a simple on/off button, and rows keep clean colours and corners while you swipe or move them. Landscape: the page behind no longer shows through, and shuffle, repeat and favorite are no longer cut off.</description>
     </item>
     <item>
       <title>Outify 2.4: five releases in six days</title>
@@ -111,13 +118,6 @@
       <guid>https://github.com/norobb/dayflow-assistant/releases/tag/v1.2.0</guid>
       <pubDate>Thu, 12 Nov 2026 21:04:55 +0000</pubDate>
       <description>DayflowOverlayService observes NotificationInsightBus and adds a ComposeView (DayflowMessageOverlay) to WindowManager as TYPE_APPLICATION_OVERLAY, so the overlay appears over other apps. Started from DayflowApplication.onCreate. SYSTEM_ALERT_WINDOW permission declared.</description>
-    </item>
-    <item>
-      <title>Dayflow 1.1.0</title>
-      <link>https://github.com/norobb/dayflow-assistant/releases/tag/v1.1.0</link>
-      <guid>https://github.com/norobb/dayflow-assistant/releases/tag/v1.1.0</guid>
-      <pubDate>Thu, 12 Nov 2026 20:51:17 +0000</pubDate>
-      <description>DayflowNotificationListenerService now parses incoming notifications, runs them through the local analyzer, and publishes insights to NotificationInsightBus (StateFlow, max 20 entries). IntelligenceScreen observes the bus and renders 'Understood Notifications' cards (sender + content) above the existing stream channels. Service filters out Dayflow's own notifications.</description>
     </item>
     <item>
       <title>Untis Neo 5.3.2</title>

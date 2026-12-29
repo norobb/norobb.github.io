@@ -544,7 +544,8 @@ const found = (() => { try { return new Set(JSON.parse(localStorage.getItem('nor
 const EGG_SVG = '<svg viewBox="0 0 20 26" aria-hidden="true"><path d="M10 1C4.6 1 1 9.2 1 15.6 1 21.1 5 25 10 25s9-3.9 9-9.4C19 9.2 15.4 1 10 1Z"/><circle cx="6.5" cy="13" r="1.4"/><circle cx="12.5" cy="9" r="1.1"/><circle cx="13" cy="18" r="1.6"/></svg>';
 const eggRow = () => EGGS.map((e) => `<span class="egg-dot" data-egg="${e.id}" style="--c:${e.c}">${EGG_SVG}</span>`).join('');
 const touchOnly = matchMedia('(hover: none)').matches;
-const nextTip = () => { const e = EGGS.find((x) => !found.has(x.id)); return e && ((touchOnly && e.touch) || e.tip); };
+let skip = 0; // "another tip" steps past an egg somebody is stuck on
+const nextTip = () => { const left = EGGS.filter((x) => !found.has(x.id)), e = left[skip % left.length]; return e && ((touchOnly && e.touch) || e.tip); };
 
 const hunt = $('#hunt');
 hunt.querySelector('.hunt__eggs').innerHTML = eggRow();
@@ -554,6 +555,11 @@ chip.setAttribute('aria-label', tr('Easter eggs found', 'Gefundene Ostereier'));
 chip.innerHTML = `<button type="button" class="eggchip__btn" aria-expanded="false"><span class="eggchip__eggs">${eggRow()}</span><span class="eggchip__n"></span></button>`
   + '<div class="eggchip__card" role="status"><p class="eggchip__title"></p><p class="eggchip__tip"></p></div>';
 document.body.append(chip);
+for (const box of [hunt, $('.eggchip__card', chip)]) {
+  const more = Object.assign(document.createElement('button'), { type: 'button', className: 'egg-more', textContent: tr('Another tip', 'Anderer Tipp') });
+  more.addEventListener('click', () => { clearTimeout(chipTimer); skip++; paintEggs(); });
+  box.append(more);
+}
 const chipBtn = $('.eggchip__btn', chip);
 let chipTimer = 0;
 const openChip = (open) => { chip.classList.toggle('is-open', open); chipBtn.setAttribute('aria-expanded', String(open)); };
@@ -571,6 +577,7 @@ function paintEggs(fresh) {
     : tr(`${n} of ${EGGS.length} found`, `${n} von ${EGGS.length} gefunden`);
   $('.eggchip__tip', chip).textContent = all ? tr('That was all of them. Thanks for poking around.', 'Das waren alle. Danke fürs Stöbern.') : `${tr('Tip', 'Tipp')}: ${tip}`;
   chip.hidden = !n;
+  $$('.egg-more').forEach((b) => { b.hidden = EGGS.length - n < 2; });
   if (fresh && !reduced) $$(`.egg-dot[data-egg="${fresh}"] svg`).forEach((s) => s.animate(
     [{ transform: 'scale(1)' }, { transform: 'scale(1.6) rotate(-14deg)', offset: 0.35 }, { transform: 'scale(1)' }],
     { duration: 700, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' }));
@@ -578,6 +585,7 @@ function paintEggs(fresh) {
 function egg(id) {
   if (found.has(id)) return;
   found.add(id);
+  skip = 0;
   try { localStorage.setItem('norobb-eggs', JSON.stringify([...found])); } catch { /* private mode: counts for this visit only */ }
   paintEggs(id);
   clearTimeout(chipTimer);

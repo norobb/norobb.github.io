@@ -584,6 +584,8 @@ mark { background: color-mix(in oklab, var(--color-accent) 75%, transparent); co
 .eggchip.is-open .eggchip__card { opacity: 1; translate: 0 0; visibility: visible; transition-delay: 0s; }
 .eggchip__title { font-weight: 600; }
 .eggchip__tip { margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
+.egg-more { justify-self: start; margin-top: var(--space-2xs); padding: var(--space-2xs) 0; border: 0; background: none; color: inherit; font: 600 var(--text-sm) var(--font-body); text-decoration: underline; cursor: pointer; }
+.egg-more[hidden] { display: none; }
 @media (max-width: 40rem) { .hunt { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .eggchip__card { transition: none; } }
 

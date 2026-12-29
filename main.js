@@ -582,14 +582,24 @@ function paintEggs(fresh) {
     [{ transform: 'scale(1)' }, { transform: 'scale(1.6) rotate(-14deg)', offset: 0.35 }, { transform: 'scale(1)' }],
     { duration: 700, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' }));
 }
-function egg(id) {
-  if (found.has(id)) return;
-  found.add(id);
-  skip = 0;
-  try { localStorage.setItem('norobb-eggs', JSON.stringify([...found])); } catch { /* private mode: counts for this visit only */ }
+function cheer(id) {
   paintEggs(id);
   clearTimeout(chipTimer);
   openChip(true);
   chipTimer = setTimeout(() => openChip(false), 8000);
 }
+function egg(id) {
+  if (found.has(id)) return;
+  found.add(id);
+  skip = 0;
+  try { localStorage.setItem('norobb-eggs', JSON.stringify([...found])); } catch { /* private mode: counts for this visit only */ }
+  cheer(id);
+}
+// an egg found in another tab (the GitHub sign may open one) counts here too, and is not overwritten later
+function syncEggs() {
+  try { for (const id of JSON.parse(localStorage.getItem('norobb-eggs')) || []) found.add(id); } catch { return; }
+  paintEggs();
+}
+addEventListener('storage', (e) => { if (e.key === 'norobb-eggs') syncEggs(); });
+addEventListener('pageshow', (e) => { if (e.persisted) syncEggs(); });
 paintEggs();

@@ -1,5 +1,5 @@
 /* Longcut: a small Manhattan map with draggable ends and a fingerpost, plus a zoom out to the Milky Way.
-   main.js and github.js run first and provide $, $$, reduced, clamp, lerp, lenis, egg, ghReleases, ghVersion */
+   main.js and github.js run first and provide $, $$, reduced, clamp, lerp, lenis, egg, cheer, ghReleases, ghVersion */
 (() => {
 const sec = $('#longcut');
 const APP = '/longcut/'; // the app's own page, a GitHub Pages project on the same origin
@@ -845,7 +845,7 @@ const zoom = (() => {
       dialog.remove();
       lenis?.start();
       set(0);
-      egg('umweg'); // counted now, so the counter is not hidden behind the dialog
+      cheer('umweg'); // already counted on arrival; announced now, so the counter is not hidden behind the dialog
     });
     lenis?.stop();
     dialog.showModal();
@@ -859,6 +859,7 @@ const link = new URL(location.href);
 if (link.searchParams.get('egg') === 'umweg') {
   link.searchParams.delete('egg');
   history.replaceState(history.state, '', link);
+  egg('umweg'); // following the sign is the find, whether or not the trip is watched to the end
   const sky = $('.lc__sky', sec);
   sky.scrollIntoView({ block: 'center' });
   const arrive = new IntersectionObserver(([e]) => {

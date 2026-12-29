@@ -5,8 +5,15 @@
     <link>https://norobb.github.io/devlog/</link>
     <description>Short notes on what changes on norobb’s site and in the projects on it.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 26 Dec 2026 18:40:08 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 12:00:00 +0100</lastBuildDate>
     <atom:link href="https://norobb.github.io/devlog/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Longcut 1.4: now you can install it</title>
+      <link>https://norobb.github.io/devlog/2026-12-29-longcut-1-4.html</link>
+      <guid>https://norobb.github.io/devlog/2026-12-29-longcut-1-4.html</guid>
+      <pubDate>Tue, 29 Dec 2026 12:00:00 +0100</pubDate>
+      <description>Longcut has an APK: Google Maps links open in the app, and routes go around closed parks.</description>
+    </item>
     <item>
       <title>Dayflow 2.2</title>
       <link>https://github.com/norobb/dayflow-assistant/releases/tag/v2.2</link>

@@ -9,7 +9,7 @@ const OWN = [
   '/data/longcut-map.json', '/fonts/national-park.woff2', '/fonts/OFL-NationalPark.txt', '/images/longcut-mark.svg',
   '/i18n.js', '/github.js', '/now.js', '/devlog.js', '/now/', '/devlog/', '/devlog/feed.xml',
   '/devlog/2026-11-21-redesign.html', '/devlog/2026-12-19-outify-turntable.html', '/devlog/2026-12-21-untis-playground.html',
-  '/devlog/2026-11-23-dayflow-android-2.html', '/devlog/2026-12-23-outify-2-4.html', '/devlog/2026-12-25-longcut.html',
+  '/devlog/2026-11-23-dayflow-android-2.html', '/devlog/2026-12-23-outify-2-4.html', '/devlog/2026-12-25-longcut.html', '/devlog/2026-12-29-longcut-1-4.html',
   '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png',
   '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png',
   '/images/dayflow-demo.jpg', '/images/outify-logo.svg',

@@ -5,8 +5,22 @@
     <link>https://norobb.github.io/devlog/</link>
     <description>Short notes on what changes on norobb’s site and in the projects on it.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 29 Dec 2026 12:00:00 +0100</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 15:22:29 +0000</lastBuildDate>
     <atom:link href="https://norobb.github.io/devlog/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Outify 2.4.7.6</title>
+      <link>https://github.com/norobb/Outify/releases/tag/2.4.7.6-norobb</link>
+      <guid>https://github.com/norobb/Outify/releases/tag/2.4.7.6-norobb</guid>
+      <pubDate>Tue, 29 Dec 2026 15:22:29 +0000</pubDate>
+      <description>Search: hold a category to show only that one. A tap still turns single categories on and off.</description>
+    </item>
+    <item>
+      <title>Outify 2.4.7.5</title>
+      <link>https://github.com/norobb/Outify/releases/tag/2.4.7.5-norobb</link>
+      <guid>https://github.com/norobb/Outify/releases/tag/2.4.7.5-norobb</guid>
+      <pubDate>Tue, 29 Dec 2026 15:08:59 +0000</pubDate>
+      <description>Downloads: up to 8 songs at once (was 4), under Settings → Downloads → Simultaneous downloads. On a test phone, 6 at once ran at about 6.9 times and 8 at about 8.8 times the speed of the music. Spotify sees that many streams of your account at the same time. Ukrainian translation, from upstream. librespot updated to upstream's current version.</description>
+    </item>
     <item>
       <title>Longcut 1.4: now you can install it</title>
       <link>https://norobb.github.io/devlog/2026-12-29-longcut-1-4.html</link>
@@ -43,25 +57,11 @@
       <description>Web-API-Gerätesteuerung für Connect-Geräte (z. B. Alexa) über separates OAuth-Login Warteschlange komplett leeren Freundliche Meldung bei abgelehntem Connect-Transfer</description>
     </item>
     <item>
-      <title>Outify 2.4.7.1</title>
-      <link>https://github.com/norobb/Outify/releases/tag/2.4.7.1-norobb</link>
-      <guid>https://github.com/norobb/Outify/releases/tag/2.4.7.1-norobb</guid>
-      <pubDate>Fri, 25 Dec 2026 13:04:27 +0000</pubDate>
-      <description>Android Auto: the tabs are no longer empty when the Spotify session is lost. Recent and Playlists come from the phone, a failed session is retried, and the tabs reload once it is back. Android Auto: tab titles fit, playlists have covers, and shuffle and repeat show when they are off. ListenBrainz: storing the token failed, so the account could not stay connected. Connect it again in the settings.</description>
-    </item>
-    <item>
       <title>Longcut: the long way, to try in the browser</title>
       <link>https://norobb.github.io/devlog/2026-12-25-longcut.html</link>
       <guid>https://norobb.github.io/devlog/2026-12-25-longcut.html</guid>
       <pubDate>Fri, 25 Dec 2026 12:00:00 +0100</pubDate>
       <description>Longcut has its own section now: move start and destination on a small map of Manhattan and get three ways.</description>
-    </item>
-    <item>
-      <title>Outify 2.4.7</title>
-      <link>https://github.com/norobb/Outify/releases/tag/2.4.7-norobb</link>
-      <guid>https://github.com/norobb/Outify/releases/tag/2.4.7-norobb</guid>
-      <pubDate>Thu, 24 Dec 2026 22:39:59 +0000</pubDate>
-      <description>Jam: join from the Jam sheet by pasting a link or taking a photo of the QR code. spotify:socialsession links open the join preview, and removing members uses the right session. Friend activity: see what the people you follow listened to. This uses an unofficial Spotify service, which Spotify may refuse or change. Recap: a new "all time" period and your listening habits.</description>
     </item>
     <item>
       <title>Outify 2.4: five releases in six days</title>

@@ -3,7 +3,7 @@
 (() => {
 const sec = $('#longcut');
 const APP = '/longcut/'; // the app's own page, a GitHub Pages project on the same origin
-const SIZE = 16.4e6; // bytes of core and New York data, only for the progress bar
+const SIZE = 17e6; // bytes of core and New York data, only for the progress bar
 const BLAZE = '#FFCB1F', INK = '#15181A', POST = '#59615B', GROUND = '#EDF0EA';
 const KINDS = ['scenic', 'balanced', 'direct'];
 const NAME = { scenic: tr('Scenic', 'Schönste'), balanced: tr('Balanced', 'Ausgewogen'), direct: tr('Direct', 'Direkt') };
@@ -363,7 +363,7 @@ function startEngine() {
   worker = new Worker('longcut-worker.js', { type: 'module' });
   loadBtn.hidden = true;
   bar.hidden = false;
-  say(tr('Loading the router, about 16 MB. After that your browser works the ways out itself.', 'Lädt den Router, etwa 16 MB. Danach rechnet dein Browser die Wege selbst.'));
+  say(tr('Loading the router, about 17 MB. After that your browser works the ways out itself.', 'Lädt den Router, etwa 17 MB. Danach rechnet dein Browser die Wege selbst.'));
   const fail = (why) => {
     failed = true; busy = false; bar.hidden = true;
     st.from = st.home.from; st.to = st.home.to;

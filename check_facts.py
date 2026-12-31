@@ -43,7 +43,7 @@ if not latest:
 else:
     text = re.search(r'<p data-de="([^"]*?2\.\d[^"]*)">([^<]*)</p>', now)
     for language, shown in (('DE', text and text[1]), ('EN', text and text[2])):
-        check(f'now/index.html Outify {language}', re.findall(r'\b\d+\.\d+\.\d+\b', shown or ''), latest)
+        check(f'now/index.html Outify {language}', re.findall(r'\b\d+(?:\.\d+)+\b', shown or ''), latest)
 
 print('\n'.join(errors) or 'facts ok')
 sys.exit(1 if errors else 0)

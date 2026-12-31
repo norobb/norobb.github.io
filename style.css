@@ -657,9 +657,8 @@ mark { background: color-mix(in oklab, var(--color-accent) 75%, transparent); co
   .nav-links a:focus-visible { outline-offset: -3px; }
 }
 
-/* ---------- Longcut: Fingerpost. Yellow plates with pointed ends, a post, blaze marks, National Park (see fonts/OFL-NationalPark.txt) ---------- */
-@font-face { font-family: "National Park"; src: url("fonts/national-park.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
-.lc { --lc-blaze: #FFCB1F; --lc-ink: #15181A; --lc-ground: #EDF0EA; --lc-high: #E0E5DC; --lc-post: #59615B; margin-top: -4vw; padding-block: calc(var(--section-gap-s) + 4vw) var(--section-gap-s); background: var(--lc-ground); color: var(--lc-ink); font-family: "National Park", var(--font-body); font-size: 1.0625rem; }
+/* ---------- Longcut: Fingerpost. Yellow plates with pointed ends, a post, blaze marks ---------- */
+.lc { --lc-blaze: #FFCB1F; --lc-ink: #15181A; --lc-ground: #EDF0EA; --lc-high: #E0E5DC; --lc-post: #59615B; margin-top: -4vw; padding-block: calc(var(--section-gap-s) + 4vw) var(--section-gap-s); background: var(--lc-ground); color: var(--lc-ink); font-size: 1.0625rem; }
 .lc h2, .lc h3 { font-family: inherit; font-weight: 800; letter-spacing: -0.01em; }
 .lc h2 { font-size: clamp(3rem, 6vw + 0.5rem, 6.5rem); line-height: 1; }
 .lc .lead { margin-top: var(--space-lg); max-width: 50ch; }

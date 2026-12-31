@@ -293,7 +293,7 @@ function startRace() {
     og.fillStyle = '#F7F4EA'; og.fill(); og.stroke();
     og.save(); og.clip(); og.fillStyle = 'rgba(21, 24, 26, 0.16)'; og.fillRect(0, -H, 99, H); og.restore();
     if (t.label && up > 0.9) {
-      og.font = '700 12px "National Park", sans-serif'; og.textAlign = 'center'; og.lineJoin = 'round';
+      og.font = '700 12px Chillax, system-ui, sans-serif'; og.textAlign = 'center'; og.lineJoin = 'round';
       og.strokeStyle = GROUND; og.lineWidth = 4; og.strokeText(t.label, 0, -H - 6);
       og.fillStyle = INK; og.fillText(t.label, 0, -H - 6);
     }
@@ -346,7 +346,7 @@ function startRace() {
     list.sort((a, b) => a[0] - b[0]);
     for (const [y, x, paint] of list) { og.save(); og.translate(x, y % 1e4); paint(); og.restore(); }
     og.globalAlpha = tip;
-    og.fillStyle = INK; og.font = '800 30px "National Park", sans-serif'; og.textAlign = 'left';
+    og.fillStyle = INK; og.font = '800 30px Chillax, system-ui, sans-serif'; og.textAlign = 'left';
     og.fillText(mins(clock), 16, 38);
     og.globalAlpha = 1;
   });
@@ -589,7 +589,7 @@ const zoom = (() => {
   function disc(x, y, r, fill) { g.fillStyle = fill; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
   function ring(x, y, r, colour) { g.strokeStyle = colour; g.lineWidth = 1; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); }
   function name(text, x, y) {
-    g.fillStyle = '#F1F3EE'; g.font = '600 15px "National Park", sans-serif'; g.textAlign = 'center';
+    g.fillStyle = '#F1F3EE'; g.font = '600 15px Chillax, system-ui, sans-serif'; g.textAlign = 'center';
     g.fillText(text, clamp(x, 40, w - 40), clamp(y, 18, h - 8));
   }
   // orthographic view straight down on New York
@@ -701,7 +701,7 @@ const zoom = (() => {
     }
     if (e > 4.4 && e < 8) {
       g.save(); g.translate(ex, ey); g.rotate(Math.PI / 4); g.fillStyle = BLAZE; g.strokeStyle = INK; g.lineWidth = 1.5; g.fillRect(-5, -5, 10, 10); g.strokeRect(-5, -5, 10, 10); g.restore();
-      g.fillStyle = INK; g.font = '700 15px "National Park", sans-serif'; g.textAlign = 'center'; g.fillText('New York', ex, ey - 14);
+      g.fillStyle = INK; g.font = '700 15px Chillax, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('New York', ex, ey - 14);
     }
 
     if (warp) {

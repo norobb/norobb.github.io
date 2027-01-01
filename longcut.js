@@ -31,6 +31,11 @@ ghReleases('longcut').then((list) => {
   get.textContent = tr('Get the APK', 'APK holen');
   get.href = rel.html_url;
   $('#lc-src').hidden = false;
+  if (rel.assets.some((a) => a.name.endsWith('.ipa'))) {
+    const ios = $('#lc-ios');
+    ios.href = rel.html_url;
+    ios.hidden = false;
+  }
   $('#lc-version').textContent = `${tr('Latest release', 'Neueste Version')} ${ghVersion(rel)} ·`;
 }).catch(() => {});
 
